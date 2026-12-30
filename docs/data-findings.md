@@ -61,7 +61,8 @@ Two national exports by the Humanitarian OpenStreetMap Team replace the Geofabri
 
 - 746 hospitals and clinics, and 1,593 schools, colleges and community centres, lie in the box around the settlements plus 2 km.
 - The typical settlement is about 500 m from a mapped hospital or clinic and 290 m from a school or community centre.
-- Dhaka district has 794 hospitals and clinics mapped, against 827 registered private ones. Public ones come on top, so real coverage is lower than that ratio.
+- **Only about a third of the core city's registered private hospitals and clinics are mapped.** In a sample of 154, 49 were found by name, and the likely range is 25% to 45%. Real distances to care are probably shorter than ours. The similar totals for the district, 794 mapped and 827 registered, are a coincidence.
+- Taking two thirds of the clinics away at random still leaves 90 of the top 100 in place on average. That test spreads the gaps evenly, and the next point shows that real gaps are not even.
 - **Coverage is uneven, and that shapes the top of the ranking.** The typical ranked settlement has about 650 mapped places of any kind within 2 km. The typical top 20 settlement has 22. Seventeen of the top 20 have no hospital or clinic mapped within 2 km, which may only mean that nobody has mapped one.
 - The exports leave out the `social_facility` and `disused` tags, so shelters tagged that way are missing and closed places may be counted.
 - About 30 areas carry a name with "slum" or "bosti". Only six outlines match a usefully named area by more than half in both directions, so the map still shows numbers and wards.

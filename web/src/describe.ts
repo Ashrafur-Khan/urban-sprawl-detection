@@ -1,7 +1,7 @@
 import { CAP_KM, SCORED_FLOOD_YEARS, type ServiceKind, type Settlement } from "./data";
 
 export const SERVICE_NAMES: Record<ServiceKind, string> = {
-  health: "Health facility",
+  health: "Hospital or clinic",
   shelter: "School or community centre",
   water: "Water point",
 };

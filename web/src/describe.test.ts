@@ -43,7 +43,7 @@ describe("doubts", () => {
   it("says a missing service may be a gap in the map, never that none exists", () => {
     const [doubt] = doubts(settlement("a", { health_m: null, shelter_m: null }));
     expect(doubt).toBe(
-      "No health facility or school or community centre is mapped nearby, which may be a gap in the map.",
+      "No hospital or clinic or school or community centre is mapped nearby, which may be a gap in the map.",
     );
   });
 });

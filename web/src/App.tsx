@@ -64,7 +64,8 @@ function Explorer({ data }: { data: MapData }) {
           </p>
           <p className="limits">
             Distances come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>{" "}
-            (ODbL). Places that nobody has mapped yet can look far from services.
+            (ODbL). In a sample, it had only about a third of the city's registered private
+            hospitals and clinics, so real distances are probably shorter.
           </p>
         </div>
         {selected && (
