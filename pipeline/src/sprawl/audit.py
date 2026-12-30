@@ -91,7 +91,8 @@ def _archive(name, path, outlines, area):
                     _vector_overlap(table, outlines),
                 )
             )
-            notes += _fields(f"{name} / {layer}", table)
+            shares = None if name == OUTLINES else _share_of_outlines(table, outlines)
+            notes += _fields(f"{name} / {layer}", table, shares)
     for member in rasters:
         with rasterio.open(member) as raster:
             window = _window(raster, area)
@@ -149,7 +150,7 @@ def _repaired(table: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 def _vector_overlap(table: gpd.GeoDataFrame, outlines: gpd.GeoDataFrame | None) -> str:
     if outlines is None or table.crs is None or table.empty:
         return "unknown"
-    if not table.geom_type.dropna().isin(["Polygon", "MultiPolygon"]).any():
+    if not _has_polygons(table):
         return "not polygons"
     settled = outlines.union_all()
     return f"{settled.intersection(_repaired(table).union_all()).area / settled.area:.0%}"
@@ -220,13 +221,15 @@ def _spreadsheet(name: str, path: Path) -> list[str]:
         book.close()
 
 
-def _fields(title: str, table: gpd.GeoDataFrame) -> list[str]:
+def _fields(
+    title: str, table: gpd.GeoDataFrame, on_settlements: pd.Series | None = None
+) -> list[str]:
     shapes = table.geometry
     kinds = ", ".join(sorted(shapes.geom_type.dropna().unique())) or "no shapes"
     broken = int((~shapes.is_valid & shapes.notna()).sum())
     lines = [f"- **{_text(title)}**: {kinds}; {broken} invalid, {int(shapes.isna().sum())} empty"]
     hectares = None
-    if table.crs is not None and shapes.geom_type.isin(["Polygon", "MultiPolygon"]).any():
+    if _has_polygons(table):
         hectares = shapes.to_crs(METRIC).area / 10_000
         small = ", ".join(f"{int((hectares < size).sum())} under {size} ha" for size in SMALL_HA)
         lines.append(
@@ -234,21 +237,45 @@ def _fields(title: str, table: gpd.GeoDataFrame) -> list[str]:
             f"largest {hectares.max():.2f}; {small}"
         )
     for column in table.columns.drop(shapes.name):
-        lines.append(f"  - {_text(column)}: {_values(table[column], hectares)}")
+        lines.append(f"  - {_text(column)}: {_values(table[column], hectares, on_settlements)}")
     return lines
 
 
-def _values(column: pd.Series, hectares: pd.Series | None) -> str:
-    """The distinct values. A short list is probably a class, so give the area of each."""
+def _values(column: pd.Series, hectares: pd.Series | None, on_settlements: pd.Series | None) -> str:
+    """The range of a measure, or each value of what is probably a class, with its area."""
     values = column.dropna().unique()
     if len(values) == 0:
         return "always empty"
+    gaps = f"; empty in {column.isna().sum()} rows" if column.isna().any() else ""
     if len(values) > MAX_VALUES:
-        shown = ", ".join(_text(value) for value in values[:MAX_VALUES])
-        return f"{shown} and {len(values) - MAX_VALUES} more"
+        if pd.api.types.is_numeric_dtype(column):
+            return f"{len(values)} values, {column.min():g} to {column.max():g}{gaps}"
+        return f"{len(values)} values, such as {', '.join(_text(v) for v in values[:3])}{gaps}"
     if hectares is None:
-        return ", ".join(_text(value) for value in values)
-    return ", ".join(f"{_text(v)} ({hectares[column == v].sum():.1f} ha)" for v in values)
+        return ", ".join(_text(value) for value in values) + gaps
+
+    def measure(value) -> str:
+        rows = column == value
+        share = "" if on_settlements is None else f", {on_settlements[rows].sum():.1%} of outlines"
+        return f"{_text(value)} ({hectares[rows].sum():.1f} ha{share})"
+
+    return ", ".join(measure(value) for value in values) + gaps
+
+
+def _share_of_outlines(
+    table: gpd.GeoDataFrame, outlines: gpd.GeoDataFrame | None
+) -> pd.Series | None:
+    """How much of all settlement area each row covers."""
+    if outlines is None or not _has_polygons(table):
+        return None
+    rows = _repaired(table)[["geometry"]].rename_axis("row").reset_index()
+    pieces = rows.overlay(outlines[["geometry"]], how="intersection", keep_geom_type=True)
+    shares = pieces.area.groupby(pieces["row"]).sum() / outlines.area.sum()
+    return shares.reindex(table.index, fill_value=0)
+
+
+def _has_polygons(table: gpd.GeoDataFrame) -> bool:
+    return table.crs is not None and table.geom_type.isin(["Polygon", "MultiPolygon"]).any()
 
 
 def _lonlat_bounds(raster) -> Bounds:

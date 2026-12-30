@@ -40,13 +40,22 @@ def test_vector_rows_projection_and_overlap(audit, tmp_path, zip_vector, square)
     assert "| 50% |" in line, "stacked polygons must not count twice"
 
 
+def test_long_lists_become_a_range_and_gaps_are_counted(audit, tmp_path, zip_vector, square):
+    shapes = [square(200 * number, 0, 100) for number in range(20)]
+    names = [None, *(f"Ward {number}" for number in range(19))]
+    zip_vector(tmp_path / "layer.zip", shapes, depth=[*range(20)], ward=names)
+    text = audit()
+    assert "depth: 20 values, 0 to 19" in text
+    assert "ward: 19 values, such as Ward 0, Ward 1, Ward 2; empty in 1 rows" in text
+
+
 def test_classes_are_listed_with_their_area_and_small_shapes_counted(
     audit, tmp_path, zip_vector, square
 ):
     shapes = [square(0, 0, 100), square(200, 0, 100), square(400, 0, 40)]
     zip_vector(tmp_path / "layer.zip", shapes, level=["deep", "deep", "shallow"])
     text = audit()
-    assert "level: deep (2.0 ha), shallow (0.2 ha)" in text
+    assert "level: deep (2.0 ha, 50.0% of outlines), shallow (0.2 ha, 0.0% of outlines)" in text
     assert "smallest 0.16, median 1.00, largest 1.00; 1 under 0.25 ha, 1 under 0.4 ha" in text
 
 

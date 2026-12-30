@@ -7,9 +7,9 @@
     "licence": "CC BY 4.0",
     "published": "2017",
     "format": "zip",
-    "retrieved": null,
-    "bytes": null,
-    "sha256": null
+    "retrieved": "2026-12-30",
+    "bytes": 4322630,
+    "sha256": "68832db9c8a5252fe073146d2952ecf2a3b9afb851903f125243190327c7b8bd"
   },
   "flood_2004": {
     "title": "Dhaka flood map 2004 (ESA EO4SD-Urban)",
@@ -19,9 +19,9 @@
     "licence": "CC BY 4.0",
     "published": "2020-01-14",
     "format": "zip",
-    "retrieved": null,
-    "bytes": null,
-    "sha256": null
+    "retrieved": "2026-12-30",
+    "bytes": 8593438,
+    "sha256": "be34062bbb3ed1ff4708734d40c3521638fad5c112b979715f3caf5b985b6e02"
   },
   "flood_2007": {
     "title": "Dhaka flood map 2007 (ESA EO4SD-Urban)",
@@ -31,9 +31,9 @@
     "licence": "CC BY 4.0",
     "published": "2020-01-14",
     "format": "zip",
-    "retrieved": null,
-    "bytes": null,
-    "sha256": null
+    "retrieved": "2026-12-30",
+    "bytes": 9421561,
+    "sha256": "e11217dd04ba962168b87cc96f0ffff8aa7c0bae8777cebc1e4ec1947b954587"
   },
   "flood_2014": {
     "title": "Dhaka flood map 2014 (ESA EO4SD-Urban)",
@@ -43,9 +43,9 @@
     "licence": "CC BY 4.0",
     "published": "2020-01-14",
     "format": "zip",
-    "retrieved": null,
-    "bytes": null,
-    "sha256": null
+    "retrieved": "2026-12-30",
+    "bytes": 8323137,
+    "sha256": "141fcb79352d8eaafe634cac0dc4df0e9a4ae3fa1ba87ef10ac790d1ec7bef17"
   },
   "flood_2016": {
     "title": "Dhaka flood map 2016 (ESA EO4SD-Urban)",
@@ -55,9 +55,9 @@
     "licence": "CC BY 4.0",
     "published": "2020-01-14",
     "format": "zip",
-    "retrieved": null,
-    "bytes": null,
-    "sha256": null
+    "retrieved": "2026-12-30",
+    "bytes": 9567437,
+    "sha256": "e26032d9d3da89e0fe9d6bf22daa21f076471baed7d941d76e4923bc93fc0aa1"
   },
   "eo4sd_report": {
     "title": "EO4SD-Urban Dhaka operations report",
@@ -67,9 +67,9 @@
     "licence": "CC BY 4.0",
     "published": "2020-01-14",
     "format": "pdf",
-    "retrieved": null,
-    "bytes": null,
-    "sha256": null
+    "retrieved": "2026-12-30",
+    "bytes": 12285439,
+    "sha256": "b9c9a11d4e14ea9c59b8776852abb617f9483d38bf46f506da0426209a4be6e0"
   },
   "settlement_grid_2020": {
     "title": "Permanent informal settlements grid, about 2020",
@@ -79,9 +79,9 @@
     "licence": "CC BY 4.0",
     "published": "2026",
     "format": "zip",
-    "retrieved": null,
-    "bytes": null,
-    "sha256": null
+    "retrieved": "2026-12-30",
+    "bytes": 30534277,
+    "sha256": "72b0027a400936c76eb6d28c59c36b53fc50c9c6ff35dd9f7a84a56c1cbe39d5"
   },
   "flood_depth_2050": {
     "title": "Urban flooding of Greater Dhaka in 2050",
@@ -91,9 +91,9 @@
     "licence": "CC BY 4.0",
     "published": "2018",
     "format": "xlsx",
-    "retrieved": null,
-    "bytes": null,
-    "sha256": null
+    "retrieved": "2026-12-30",
+    "bytes": 106476,
+    "sha256": "ec7b96c13ca5802347a1801eafdc0861b6491cad17acac00801d62b98f3c683d"
   },
   "osm_bangladesh": {
     "title": "OpenStreetMap extract for Bangladesh, 1 December 2026 (Geofabrik)",

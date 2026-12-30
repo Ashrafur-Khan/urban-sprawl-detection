@@ -13,6 +13,8 @@ from .sources import Source
 
 ATTEMPTS = 3
 TIMEOUT_S = 60
+# The World Bank refuses Python's default name, so say plainly what is asking.
+HEADERS = {"User-Agent": "open-data-fetch/0.1"}
 ZIP = b"PK\x03\x04"
 SIGNATURES = {"zip": (0, ZIP), "xlsx": (0, ZIP), "pdf": (0, b"%PDF"), "osm.pbf": (6, b"OSMHeader")}
 
@@ -53,10 +55,11 @@ def fetch(source: Source, raw: Path, *, pin: bool = False, attempts: int = ATTEM
 
 
 def _download(url: str, path: Path, attempts: int) -> None:
+    request = urllib.request.Request(url, headers=HEADERS)
     for attempt in range(1, attempts + 1):
         try:
             with (
-                urllib.request.urlopen(url, timeout=TIMEOUT_S) as response,
+                urllib.request.urlopen(request, timeout=TIMEOUT_S) as response,
                 path.open("wb") as file,
             ):
                 shutil.copyfileobj(response, file)

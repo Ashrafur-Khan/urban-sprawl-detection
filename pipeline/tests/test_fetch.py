@@ -16,11 +16,12 @@ DIGEST = hashlib.sha256(BODY).hexdigest()
 @pytest.fixture
 def server(monkeypatch):
     """A local site whose answers each test sets, as a list of (status, body, length)."""
-    answers, requests = [], []
+    answers, requests, agents = [], [], []
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
             requests.append(self.path)
+            agents.append(self.headers["User-Agent"])
             status, body, length = answers.pop(0) if len(answers) > 1 else answers[0]
             self.send_response(status)
             self.send_header("Content-Length", str(length or len(body)))
@@ -34,7 +35,7 @@ def server(monkeypatch):
     threading.Thread(target=site.serve_forever, daemon=True).start()
     monkeypatch.setenv("no_proxy", "127.0.0.1")
     monkeypatch.setattr(fetch_module.time, "sleep", lambda seconds: None)
-    site.answers, site.requests = answers, requests
+    site.answers, site.requests, site.agents = answers, requests, agents
     site.url = f"http://127.0.0.1:{site.server_port}/thing.zip"
     yield site
     site.shutdown()
@@ -109,6 +110,12 @@ def test_a_busy_server_is_retried_then_reported(server, pinned, tmp_path):
     with pytest.raises(FetchError, match="503, after 3 attempts"):
         fetch(pinned, tmp_path)
     assert len(server.requests) == 3
+
+
+def test_it_does_not_use_the_default_name_that_the_world_bank_refuses(server, pinned, tmp_path):
+    server.answers.append((200, BODY, None))
+    fetch(pinned, tmp_path)
+    assert "urllib" not in server.agents[0]
 
 
 def test_a_missing_page_is_not_retried(server, pinned, tmp_path):
