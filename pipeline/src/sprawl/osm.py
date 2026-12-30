@@ -52,6 +52,11 @@ def read_services(
     return services.drop_duplicates("id", ignore_index=True)
 
 
+def read_places(path: Path, bbox: tuple[float, float, float, float]) -> gpd.GeoSeries:
+    """One point for every place of any kind, which shows how well an area is mapped."""
+    return _read(path, bbox).representative_point()
+
+
 def _read(path: Path, bbox: tuple[float, float, float, float]) -> gpd.GeoDataFrame:
     """Unzips in memory first, because GDAL seeks through a zipped GeoJSON very slowly."""
     with zipfile.ZipFile(path) as archive:

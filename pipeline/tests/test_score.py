@@ -8,6 +8,7 @@ def scored(**changes):
     row = dict.fromkeys(FLOOD_COLUMNS, 0.5) | {
         "health_m": 500.0,
         "shelter_m": 1500.0,
+        "mapped_places": 500,
     }
     return add_scores(pd.DataFrame([row | changes])).iloc[0]
 
@@ -63,6 +64,9 @@ def test_access_gap(health, shelter, expected):
         ({"health_m": None}, "medium"),
         ({"health_m": None, "shelter_m": None}, "medium"),
         ({"flood_2004": None, "health_m": None}, "low"),
+        ({"mapped_places": 100}, "high"),
+        ({"mapped_places": 99}, "low"),
+        ({"mapped_places": 0, "health_m": None}, "low"),
     ],
 )
 def test_confidence_drops_with_each_kind_of_doubt(changes, expected):

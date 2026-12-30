@@ -20,6 +20,7 @@ export function settlement(id: string, changes: Partial<Settlement> = {}): Settl
     shelter_id: "s1",
     water_m: 900,
     water_id: "w1",
+    mapped_places: 500,
     exposure: 50,
     flood_mapped: true,
     access_gap: 50,

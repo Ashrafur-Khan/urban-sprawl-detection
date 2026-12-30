@@ -40,6 +40,13 @@ describe("doubts", () => {
     ]);
   });
 
+  it("says when too little is mapped nearby to trust a distance", () => {
+    expect(doubts(settlement("a", { mapped_places: 99 }))).toEqual([
+      "Places of any kind mapped within 2 km: 99. That is too few to trust the distances.",
+    ]);
+    expect(doubts(settlement("a", { mapped_places: 100 }))).toEqual([]);
+  });
+
   it("says a missing service may be a gap in the map, never that none exists", () => {
     const [doubt] = doubts(settlement("a", { health_m: null, shelter_m: null }));
     expect(doubt).toBe(

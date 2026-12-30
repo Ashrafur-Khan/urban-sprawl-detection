@@ -6,9 +6,13 @@ export const SCORED_FLOOD_YEARS: readonly FloodYear[] = [2004, 2007, 2014];
 export const SERVICE_KINDS = ["health", "shelter", "water"] as const;
 /** Distances are only recorded up to here. The pipeline uses the same cap. */
 export const CAP_KM = 2;
+/** With fewer places mapped nearby, confidence is always low. The pipeline uses the same number. */
+export const MIN_PLACES = 100;
 
 /** Must match FROM_OSM in the pipeline's export: these come in a file of their own. */
 type Access = {
+  /** Places of any kind that OpenStreetMap has within the cap. */
+  mapped_places: number;
   access_gap: number;
   confidence: "low" | "medium" | "high";
 } & Record<`${ServiceKind}_m`, number | null> &

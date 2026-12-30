@@ -31,6 +31,7 @@ def settlements(rng: random.Random) -> gpd.GeoDataFrame:
                 "name": f"Sample settlement {number:02}",
                 "outline_year": 2017,
                 "synthetic": True,
+                "mapped_places": 500,
                 **{
                     column: round(min(1, max(0, base + rng.uniform(-0.3, 0.3))), 2)
                     for column in FLOOD_COLUMNS
@@ -43,7 +44,8 @@ def settlements(rng: random.Random) -> gpd.GeoDataFrame:
         record["flood_2016"] = 0.0
         if number % 5 == 2:
             record.update(dict.fromkeys(FLOOD_COLUMNS, 0.0))
-    # Show the awkward case too: flood maps that miss an outline.
+    # Show the awkward cases too: an area nobody has mapped, and flood maps that miss an outline.
+    records[7]["mapped_places"] = 12
     records[4]["flood_2004"] = None
     records[10]["flood_2004"] = records[10]["flood_2007"] = None
 

@@ -5,9 +5,9 @@ from pathlib import Path
 import geopandas as gpd
 from shapely.geometry import box
 
-from .distance import METRIC, WGS84, add_nearest
+from .distance import METRIC, WGS84, add_nearest, count_places
 from .flood import flooded_share, read_flood_map
-from .osm import EXPORTS, read_services
+from .osm import EXPORTS, read_places, read_services
 from .score import CAP_M, FLOOD_COLUMNS, add_scores
 
 
@@ -36,9 +36,10 @@ def build(
 
     # Look past the outlines by the cap, so a clinic just outside the area still counts.
     area = gpd.GeoSeries([box(*settlements.total_bounds).buffer(CAP_M)], crs=METRIC)
-    services = read_services(
-        [raw / f"{name}.zip" for name in EXPORTS], tuple(area.to_crs(WGS84).total_bounds)
-    )
+    bbox = tuple(area.to_crs(WGS84).total_bounds)
+    services = read_services([raw / f"{name}.zip" for name in EXPORTS], bbox)
+    places = read_places(raw / "osm_points_of_interest.zip", bbox)
+    settlements["mapped_places"] = count_places(settlements, places)
     settlements = settlements.to_crs(WGS84)
     settlements.geometry = settlements.geometry.set_precision(1e-6)
     return add_scores(add_nearest(settlements, services)), services

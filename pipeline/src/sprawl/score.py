@@ -12,6 +12,8 @@ SCORED_FLOODS = [f"flood_{year}" for year in (2004, 2007, 2014)]
 MIN_FLOODED = 0.01
 SCORED_DISTANCES = ["health_m", "shelter_m"]
 CAP_M = 2000
+# With fewer places of any kind mapped within the cap, a missing clinic says more about the map.
+MIN_PLACES = 100
 
 
 def exposure(table: pd.DataFrame, floods: list[str] = SCORED_FLOODS) -> pd.Series:
@@ -44,9 +46,13 @@ def access_gap(
 
 
 def confidence(table: pd.DataFrame) -> pd.Series:
-    """One doubt for a missing flood map and one for a missing service, so high, medium or low."""
+    """One doubt for a missing flood map and one for a missing service, so high, medium or low.
+
+    Always low where OpenStreetMap is nearly empty, because then no distance can be trusted.
+    """
     missing = [table[columns].isna().any(axis=1) for columns in (SCORED_FLOODS, SCORED_DISTANCES)]
     doubts = missing[0].astype(int) + missing[1].astype(int)
+    doubts = doubts.mask(table["mapped_places"] < MIN_PLACES, 2)
     return doubts.map({0: "high", 1: "medium", 2: "low"})
 
 

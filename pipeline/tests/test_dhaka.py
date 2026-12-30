@@ -43,13 +43,14 @@ def test_floods_and_distances_reach_the_right_settlement(built):
         True,
     )
     assert wet.health_m == pytest.approx(450, abs=2)
-    assert (wet.health_id, wet.shelter_id, wet.confidence) == ("node/1", "node/2", "high")
+    assert (wet.health_id, wet.shelter_id, wet.confidence) == ("node/1", "node/2", "low")
+    assert (wet.mapped_places, dry.mapped_places) == (1, 0)
     assert (dry["name"], dry.exposure, dry.flood_mapped) == (
         "Settlement 1300, Sultanganj (Kamrangirchar)",
         0,
         False,
     )
-    assert (dry.health_id, dry.access_gap, dry.confidence) == (None, 100, "medium")
+    assert (dry.health_id, dry.access_gap, dry.confidence) == (None, 100, "low")
 
 
 def test_the_real_tables_pass_the_checks_and_say_they_are_real(built, tmp_path):

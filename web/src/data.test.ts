@@ -3,7 +3,7 @@ import access from "../public/data/access.json?raw";
 import cells from "../public/data/cells.geojson?raw";
 import services from "../public/data/services.geojson?raw";
 import outlines from "../public/data/settlements.geojson?raw";
-import { loadMapData } from "./data";
+import { loadMapData, MIN_PLACES } from "./data";
 import { doubts } from "./describe";
 
 const files: Record<string, Response> = {};
@@ -25,7 +25,10 @@ describe("loadMapData", () => {
     const data = await loadMapData();
     expect(data.outlines.features).toHaveLength(24);
     for (const { properties } of data.outlines.features) {
-      const expected = ["high", "medium", "low"][Math.min(doubts(properties).length, 2)];
+      const expected =
+        properties.mapped_places < MIN_PLACES
+          ? "low"
+          : ["high", "medium", "low"][doubts(properties).length];
       expect(properties.confidence, properties.id).toBe(expected);
     }
   });
