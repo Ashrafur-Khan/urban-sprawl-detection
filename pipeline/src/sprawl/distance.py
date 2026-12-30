@@ -1,12 +1,22 @@
 """Straight-line distance from each settlement to the nearest mapped service."""
 
 import geopandas as gpd
+import numpy as np
+import pandas as pd
 
 from .score import CAP_M
 
 WGS84 = "EPSG:4326"
 METRIC = "EPSG:32646"  # UTM zone 46N, metres. Distances in Dhaka are true to about 0.1%.
 KINDS = ("health", "shelter", "water")
+
+
+def count_places(settlements: gpd.GeoDataFrame, places: gpd.GeoSeries) -> pd.Series:
+    """How many places of any kind are mapped within the cap of each measuring point."""
+    reach = settlements.geometry.to_crs(METRIC).representative_point().buffer(CAP_M)
+    row, _ = places.to_crs(METRIC).sindex.query(reach, predicate="intersects")
+    counts = np.bincount(row, minlength=len(settlements))
+    return pd.Series(counts, index=settlements.index)
 
 
 def add_nearest(settlements: gpd.GeoDataFrame, services: gpd.GeoDataFrame) -> gpd.GeoDataFrame:

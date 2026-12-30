@@ -2,16 +2,23 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import type { MapData } from "./data";
-import { mapData, settlement } from "./fixtures";
+import { accessFile, mapData, settlement } from "./fixtures";
 
 // The map needs a graphics card, so tests replace it and cover everything around it.
-vi.mock("./MapView", () => ({ MapView: () => <div data-testid="map" /> }));
+vi.mock("./MapView", () => ({
+  MapView: ({ onSelect }: { onSelect: (id: string) => void }) => (
+    <button type="button" data-testid="map" onClick={() => onSelect("s55")}>
+      pick s55
+    </button>
+  ),
+}));
 
 const flooded = settlement("flooded", { exposure: 90, access_gap: 10 });
 const remote = settlement("remote", { exposure: 10, access_gap: 70, water_m: null });
 
 function serve({ outlines, cells, services }: MapData) {
-  const files = { settlements: outlines, cells, services };
+  const access = accessFile(...outlines.features.map(({ properties }) => properties));
+  const files = { settlements: outlines, access, cells, services };
   vi.stubGlobal("fetch", async (url: string) =>
     Response.json(Object.entries(files).find(([name]) => url.includes(name))?.[1]),
   );
@@ -59,6 +66,7 @@ describe("App", () => {
     expect(detail.textContent).toContain("Rank 2 of 2");
     expect(detail.textContent).toContain("None mapped within 2 km");
     expect(document.activeElement?.textContent).toBe("Sample remote");
+    expect(detail.textContent).toContain("Nothing reads higher than medium yet");
 
     fireEvent.change(screen.getByLabelText("River and open-water flooding"), {
       target: { value: "0" },
@@ -83,6 +91,25 @@ describe("App", () => {
     expect(detail.textContent).toContain("not known to be safe");
     expect(detail.textContent).not.toContain("Rank");
     expect(detail.textContent).not.toContain("Confidence");
+  });
+
+  it("shows the first 50 of a long list, and adds the one picked on the map", async () => {
+    const many = Array.from({ length: 60 }, (_, n) =>
+      settlement(`s${n}`, { exposure: 90 - n, access_gap: 0 }),
+    );
+    serve(mapData(...many));
+    render(<App />);
+    expect(await listed()).toHaveLength(50);
+
+    fireEvent.click(screen.getByText("pick s55"));
+    expect((await listed()).slice(-2)).toEqual(["s49", "s55"]);
+    expect(screen.getByText("Rank 56 of 60", { exact: false })).toBeTruthy();
+    fireEvent.click(screen.getByText("Back to the list"));
+    expect(document.activeElement?.textContent).toContain("60 probable settlements");
+
+    fireEvent.click(screen.getByText("Show all 60"));
+    expect(await listed()).toHaveLength(60);
+    expect(screen.queryByText(/^Show all/)).toBeNull();
   });
 
   it("warns about made-up data, and only then", async () => {

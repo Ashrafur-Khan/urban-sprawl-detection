@@ -59,8 +59,14 @@ function Explorer({ data }: { data: MapData }) {
           <RankedList settlements={ranked} selectedId={selectedId} onSelect={setSelectedId} />
           <p className="limits">
             These are probable settlements, drawn from satellite images and not confirmed on the
-            ground. The score ranks them against each other. It does not predict damage or count
-            people in danger. Squares show roughly where a settlement is.
+            ground. The score is a first draft: it ranks them against each other. It does not
+            predict damage or count people in danger. Squares show roughly where a settlement is.
+          </p>
+          <p className="limits">
+            Distances come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>{" "}
+            (ODbL). In a sample, it had only about a third of the city's registered private
+            hospitals and clinics, so real distances are probably shorter and no settlement reads
+            high confidence yet.
           </p>
         </div>
         {selected && (
