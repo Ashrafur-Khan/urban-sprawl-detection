@@ -1,0 +1,92 @@
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { App } from "./App";
+import type { MapData } from "./data";
+import { mapData, settlement } from "./fixtures";
+
+// The map needs a graphics card, so tests replace it and cover everything around it.
+vi.mock("./MapView", () => ({ MapView: () => <div data-testid="map" /> }));
+
+const flooded = settlement("flooded", { exposure: 90, access_gap: 10 });
+const remote = settlement("remote", { exposure: 10, access_gap: 70, water_m: null });
+
+function serve({ outlines, services }: MapData) {
+  vi.stubGlobal("fetch", async (url: string) =>
+    Response.json(url.includes("settlements") ? outlines : services),
+  );
+}
+
+beforeEach(() => serve(mapData(remote, flooded)));
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const listed = async () => {
+  const list = await screen.findByRole("list", { name: "" });
+  return within(list)
+    .getAllByRole("button")
+    .map(({ id }) => id);
+};
+
+describe("App", () => {
+  it("lists settlements by priority, with the year of each outline", async () => {
+    render(<App />);
+    expect(await screen.findByText("2 settlements, highest priority first")).toBeTruthy();
+    expect(await listed()).toEqual(["flooded", "remote"]);
+    expect(screen.getAllByText(/2017 outline/)).toHaveLength(2);
+  });
+
+  it("re-ranks when a slider moves, and both sliders still add up to 100%", async () => {
+    render(<App />);
+    const access = await screen.findByLabelText<HTMLInputElement>("Distance to services");
+    fireEvent.change(access, { target: { value: "80" } });
+    expect(await listed()).toEqual(["remote", "flooded"]);
+    expect(screen.getByLabelText<HTMLInputElement>("Flood exposure").value).toBe("20");
+
+    fireEvent.click(screen.getByText("Back to equal weights"));
+    expect(access.value).toBe("50");
+    expect(await listed()).toEqual(["flooded", "remote"]);
+  });
+
+  it("opens a settlement, updates its rank with the sliders and returns to the list", async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /Sample remote/ }));
+    const detail = screen.getByRole("region", { name: "Settlement details" });
+    expect(detail.textContent).toContain("Rank 2 of 2");
+    expect(detail.textContent).toContain("None mapped within 2 km");
+    expect(document.activeElement?.textContent).toBe("Sample remote");
+
+    fireEvent.change(screen.getByLabelText("Flood exposure"), { target: { value: "0" } });
+    expect(detail.textContent).toContain("Rank 1 of 2");
+
+    fireEvent.click(screen.getByText("Back to the list"));
+    expect(screen.queryByRole("region", { name: "Settlement details" })).toBeNull();
+    expect(document.activeElement?.id).toBe("remote");
+  });
+
+  it("warns about made-up data, and only then", async () => {
+    render(<App />);
+    expect(await screen.findByText("Made-up data.")).toBeTruthy();
+    cleanup();
+
+    const real = settlement("real", { synthetic: false });
+    serve(mapData(real));
+    render(<App />);
+    await screen.findByText(/1 settlement/);
+    expect(screen.queryByText("Made-up data.")).toBeNull();
+  });
+
+  it("explains a failed load instead of showing an empty map", async () => {
+    vi.stubGlobal("fetch", async () => new Response("[]"));
+    render(<App />);
+    expect((await screen.findByRole("alert")).textContent).toContain("is not a map file");
+    expect(screen.queryByTestId("map")).toBeNull();
+  });
+
+  it("survives a file with no settlements in it", async () => {
+    serve(mapData());
+    render(<App />);
+    expect(await screen.findByText("No settlements in this file.")).toBeTruthy();
+  });
+});
