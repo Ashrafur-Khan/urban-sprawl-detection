@@ -10,9 +10,10 @@ vi.mock("./MapView", () => ({ MapView: () => <div data-testid="map" /> }));
 const flooded = settlement("flooded", { exposure: 90, access_gap: 10 });
 const remote = settlement("remote", { exposure: 10, access_gap: 70, water_m: null });
 
-function serve({ outlines, services }: MapData) {
+function serve({ outlines, cells, services }: MapData) {
+  const files = { settlements: outlines, cells, services };
   vi.stubGlobal("fetch", async (url: string) =>
-    Response.json(url.includes("settlements") ? outlines : services),
+    Response.json(Object.entries(files).find(([name]) => url.includes(name))?.[1]),
   );
 }
 
@@ -32,7 +33,7 @@ const listed = async () => {
 describe("App", () => {
   it("lists settlements by priority, with the year of each outline", async () => {
     render(<App />);
-    expect(await screen.findByText("2 settlements, highest priority first")).toBeTruthy();
+    expect(await screen.findByText("2 mapped settlements, highest priority first")).toBeTruthy();
     expect(await listed()).toEqual(["flooded", "remote"]);
     expect(screen.getAllByText(/2017 outline/)).toHaveLength(2);
   });
@@ -42,7 +43,9 @@ describe("App", () => {
     const access = await screen.findByLabelText<HTMLInputElement>("Distance to services");
     fireEvent.change(access, { target: { value: "80" } });
     expect(await listed()).toEqual(["remote", "flooded"]);
-    expect(screen.getByLabelText<HTMLInputElement>("Flood exposure").value).toBe("20");
+    expect(screen.getByLabelText<HTMLInputElement>("River and open-water flooding").value).toBe(
+      "20",
+    );
 
     fireEvent.click(screen.getByText("Back to equal weights"));
     expect(access.value).toBe("50");
@@ -57,7 +60,9 @@ describe("App", () => {
     expect(detail.textContent).toContain("None mapped within 2 km");
     expect(document.activeElement?.textContent).toBe("Sample remote");
 
-    fireEvent.change(screen.getByLabelText("Flood exposure"), { target: { value: "0" } });
+    fireEvent.change(screen.getByLabelText("River and open-water flooding"), {
+      target: { value: "0" },
+    });
     expect(detail.textContent).toContain("Rank 1 of 2");
 
     fireEvent.click(screen.getByText("Back to the list"));
@@ -73,7 +78,7 @@ describe("App", () => {
     const real = settlement("real", { synthetic: false });
     serve(mapData(real));
     render(<App />);
-    await screen.findByText(/1 settlement/);
+    await screen.findByText(/1 mapped settlement/);
     expect(screen.queryByText("Made-up data.")).toBeNull();
   });
 

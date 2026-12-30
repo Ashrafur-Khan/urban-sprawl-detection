@@ -35,14 +35,12 @@ def settlements(rng: random.Random) -> gpd.GeoDataFrame:
                     column: round(min(1, max(0, base + rng.uniform(-0.3, 0.3))), 2)
                     for column in FLOOD_COLUMNS
                 },
-                "in_2020_grid": rng.random() < 0.8,
                 "geometry": _hexagon(centre, rng.uniform(110, 420)),
             }
         )
-    # Show the awkward cases too: flood maps that miss an outline, and an unchecked grid.
+    # Show the awkward case too: flood maps that miss an outline.
     records[4]["flood_2004"] = None
-    records[11]["flood_2004"] = records[11]["flood_2016"] = None
-    records[17]["flood_2007"] = records[17]["in_2020_grid"] = None
+    records[10]["flood_2004"] = records[10]["flood_2016"] = None
 
     table = gpd.GeoDataFrame(records, crs=METRIC)
     table[FLOOD_COLUMNS] = table[FLOOD_COLUMNS].astype(float)

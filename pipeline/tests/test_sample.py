@@ -15,7 +15,7 @@ def built():
 
 def test_the_committed_files_match_the_code(built, tmp_path):
     export.write(*built, tmp_path)
-    for name in ("settlements.geojson", "services.geojson"):
+    for name in ("settlements.geojson", "cells.geojson", "services.geojson"):
         assert (tmp_path / name).read_text() == (WEB_DATA / name).read_text(), "run `sprawl sample`"
 
 

@@ -2,7 +2,7 @@
 
 A map that ranks Dhaka's known informal settlements by flood exposure and distance to services. It uses published data and trains no models.
 
-**Status:** a working shell on made-up settlements. The real files have not been opened yet, so nothing on the map describes a real place. See [the data audit](docs/data-audit.md).
+**Status:** a working shell on made-up settlements. Eight of the nine real files have been opened and checked, but none is on the map yet. See [what they show](docs/data-findings.md).
 
 ## Run the map
 
@@ -33,18 +33,22 @@ Once a checksum is recorded, `uv run sprawl fetch` verifies each file and refuse
 | `pipeline/` | Python: download, audit, score, export |
 | `web/` | React and MapLibre map, built to static files |
 | `data/` | The source manifest. Downloads go to `data/raw/`, which git ignores |
-| `docs/` | The data audit |
+| `docs/` | The data audit and what it means |
 
 ## The draft score
 
 Both parts run from 0 to 100, and sliders set how much each counts.
 
-- **Flood exposure:** share of the settlement's area flooded, averaged over the 2004, 2007, 2014 and 2016 maps.
+- **River and open-water flooding:** share of the settlement's area flooded, averaged over the 2004, 2007, 2014 and 2016 maps.
 - **Access gap:** straight-line distance to the nearest health facility and nearest shelter, each capped at 2 km, averaged. Schools and community centres stand in for shelter for now.
 
 The 2 km cap and the equal weights are our own starting values. The score ranks settlements against each other. It does not predict damage or count people in danger.
 
+A settlement gets high confidence when all four flood maps cover it and both services are mapped within the cap.
+
 Water points are shown but not scored, because most slum households share a tap in their own compound and distance hides the real problems.
+
+The map draws each settlement as whole 250 m cells, with a switch for the exact outlines.
 
 ## Checks
 

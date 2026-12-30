@@ -91,14 +91,31 @@ main {
   position: absolute;
   inset: 0;
 }
-.map-note {
+.map-notes {
   position: absolute;
   top: 10px;
   left: 10px;
   background: var(--paper);
-  padding: 2px 10px;
+  padding: 0 12px;
   font-size: 13px;
   color: var(--soft);
+}
+.map-notes label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.map-notes input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--priority);
+}
+.map-notes p {
+  padding-bottom: 6px;
 }
 .browse,
 .detail {

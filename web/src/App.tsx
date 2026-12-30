@@ -58,8 +58,9 @@ function Explorer({ data }: { data: MapData }) {
           <Legend />
           <RankedList ranked={ranked} selectedId={selectedId} onSelect={setSelectedId} />
           <p className="limits">
-            The score ranks these settlements against each other. It does not predict damage or
-            count people in danger.
+            The score ranks these mapped settlements against each other. It does not predict damage
+            or count people in danger, and the flood maps mostly miss flooded streets. Squares show
+            roughly where a settlement is.
           </p>
         </div>
         {selected && <Detail settlement={selected} total={ranked.length} onClose={close} />}

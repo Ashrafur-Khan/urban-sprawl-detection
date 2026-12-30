@@ -1,6 +1,8 @@
 """Reads health facilities, shelters and water points out of an OpenStreetMap file.
 
-Shelter means schools and community centres until research Q5 says where people really go.
+The tags follow research Q5. Pharmacies are left out because they would make nearly every
+settlement look well served. Schools and community centres stand in for shelter, because no
+official list of flood shelters in Dhaka was found.
 """
 
 from pathlib import Path
@@ -11,8 +13,11 @@ import pandas as pd
 from .distance import WGS84
 
 TAGS = {
-    "health": {"amenity": ("hospital", "clinic"), "healthcare": ("hospital", "clinic")},
-    "shelter": {"amenity": ("school", "community_centre")},
+    "health": {"amenity": ("hospital", "clinic"), "healthcare": ("hospital", "clinic", "centre")},
+    "shelter": {
+        "amenity": ("school", "college", "community_centre"),
+        "social_facility": ("shelter",),
+    },
     "water": {
         "amenity": ("drinking_water", "water_point"),
         "man_made": ("water_tap", "water_well"),

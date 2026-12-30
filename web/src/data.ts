@@ -17,7 +17,6 @@ export type Settlement = {
   area_ha: number;
   lon: number;
   lat: number;
-  in_2020_grid: boolean | null;
   exposure: number;
   access_gap: number;
   confidence: "low" | "medium" | "high";
@@ -29,14 +28,21 @@ export type Service = { id: string; kind: ServiceKind; name: string | null; synt
 
 export type Outlines = FeatureCollection<Polygon | MultiPolygon, Settlement>;
 export type Services = FeatureCollection<Point, Service>;
-export type MapData = { outlines: Outlines; services: Services };
+/** The default shapes: whole 250 m cells that stand in for the exact outlines. */
+export type Cells = FeatureCollection<Polygon | MultiPolygon, { id: string }>;
+export type MapData = { outlines: Outlines; cells: Cells; services: Services };
 
 export async function loadMapData(): Promise<MapData> {
-  const [outlines, services] = await Promise.all([
+  const [outlines, cells, services] = await Promise.all([
     loadFeatures("settlements.geojson", ["id", "name", "outline_year", "exposure", "access_gap"]),
+    loadFeatures("cells.geojson", ["id"]),
     loadFeatures("services.geojson", ["id", "kind"]),
   ]);
-  return { outlines: outlines as Outlines, services: services as Services };
+  return {
+    outlines: outlines as Outlines,
+    cells: cells as Cells,
+    services: services as Services,
+  };
 }
 
 async function loadFeatures(file: string, required: string[]): Promise<FeatureCollection> {

@@ -27,9 +27,9 @@ const BLANK: StyleSpecification = {
   sources: {},
   layers: [{ id: "ground", type: "background", paint: { "background-color": "#e8ebe6" } }],
 };
-/** Below this zoom outlines are too small to tap, so each settlement is a dot and services hide. */
+/** Below this zoom shapes are too small to tap, so each settlement is a dot and services hide. */
 const CLOSE_UP_ZOOM = 12;
-const TAPPABLE = ["dots", "outlines"];
+const TAPPABLE = ["dots", "shapes"];
 const EMPTY: FeatureCollection = { type: "FeatureCollection", features: [] };
 const EMPTY_LINES: FeatureCollection<LineString> = { type: "FeatureCollection", features: [] };
 
@@ -52,6 +52,7 @@ export function MapView({ data, ranked, selected, onSelect }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibre>();
   const [hasBasemap, setHasBasemap] = useState(true);
+  const [exact, setExact] = useState(false);
 
   useEffect(() => {
     let live: MapLibre | undefined;
@@ -71,15 +72,15 @@ export function MapView({ data, ranked, selected, onSelect }: Props) {
   }, [data, onSelect]);
 
   useEffect(() => {
-    source(map, "outlines")?.setData(withPriority(data, ranked));
+    source(map, "shapes")?.setData(withPriority(exact ? data.outlines : data.cells, ranked));
     source(map, "centres")?.setData(centres(ranked));
-  }, [map, data, ranked]);
+  }, [map, data, ranked, exact]);
 
   const selectedId = selected?.id;
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-ranking must not move the map.
   useEffect(() => {
     if (!map) return;
-    map.setFilter("outline-selected", ["==", ["get", "id"], selectedId ?? ""]);
+    map.setFilter("shape-selected", ["==", ["get", "id"], selectedId ?? ""]);
     const lines = selected ? linesToNearest(data, selected) : EMPTY_LINES;
     source(map, "nearest")?.setData(lines);
     const view = selected
@@ -92,7 +93,18 @@ export function MapView({ data, ranked, selected, onSelect }: Props) {
   return (
     <div className="map">
       <section ref={container} className="map-canvas" aria-label="Map of settlements" />
-      {!hasBasemap && <p className="map-note">Background map unavailable</p>}
+      <div className="map-notes">
+        <label>
+          <input
+            type="checkbox"
+            id="exact-outlines"
+            checked={exact}
+            onChange={(event) => setExact(event.target.checked)}
+          />
+          Exact outlines
+        </label>
+        {!hasBasemap && <p>Background map unavailable</p>}
+      </div>
     </div>
   );
 }
@@ -126,7 +138,7 @@ function createMap(container: HTMLElement, style: StyleSpecification, data: MapD
 
 function addLayers(map: MapLibre, data: MapData): void {
   for (const kind of SERVICE_KINDS) map.addImage(kind, mapIcon(kind), { pixelRatio: 2 });
-  map.addSource("outlines", { type: "geojson", data: EMPTY });
+  map.addSource("shapes", { type: "geojson", data: EMPTY });
   map.addSource("centres", { type: "geojson", data: EMPTY });
   map.addSource("services", { type: "geojson", data: data.services });
   map.addSource("nearest", { type: "geojson", data: EMPTY });
@@ -134,18 +146,18 @@ function addLayers(map: MapLibre, data: MapData): void {
   const firstLabel = map.getStyle().layers.find(({ type }) => type === "symbol")?.id;
   map.addLayer(
     {
-      id: "outlines",
+      id: "shapes",
       type: "fill",
-      source: "outlines",
+      source: "shapes",
       paint: { "fill-color": PRIORITY_COLOUR, "fill-opacity": 0.9 },
     },
     firstLabel,
   );
   map.addLayer(
     {
-      id: "outline-edges",
+      id: "shape-edges",
       type: "line",
-      source: "outlines",
+      source: "shapes",
       paint: { "line-color": "#fff", "line-width": 1.5 },
     },
     firstLabel,
@@ -157,9 +169,9 @@ function addLayers(map: MapLibre, data: MapData): void {
     paint: { "line-color": "#14232b", "line-width": 2, "line-dasharray": [2, 1.5] },
   });
   map.addLayer({
-    id: "outline-selected",
+    id: "shape-selected",
     type: "line",
-    source: "outlines",
+    source: "shapes",
     filter: ["==", ["get", "id"], ""],
     paint: { "line-color": "#14232b", "line-width": 3.5 },
   });
@@ -225,14 +237,15 @@ function centres(ranked: Ranked[]): FeatureCollection {
   };
 }
 
-function withPriority({ outlines }: MapData, ranked: Ranked[]): FeatureCollection {
-  const byId = new Map(ranked.map((settlement) => [settlement.id, settlement]));
+/** Joins scores to shapes, lowest priority first, so shared cells show the settlement on top. */
+function withPriority(shapes: MapData["cells"], ranked: Ranked[]): FeatureCollection {
+  const byId = new Map(shapes.features.map((shape) => [shape.properties.id, shape.geometry]));
   return {
     type: "FeatureCollection",
-    features: outlines.features.map((feature) => ({
-      ...feature,
-      properties: byId.get(feature.properties.id) ?? feature.properties,
-    })),
+    features: ranked.toReversed().flatMap((settlement) => {
+      const geometry = byId.get(settlement.id);
+      return geometry ? [{ type: "Feature", properties: settlement, geometry }] : [];
+    }),
   };
 }
 

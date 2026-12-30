@@ -9,7 +9,7 @@ export function Weights({ floodWeight, onChange }: Props) {
       <legend>What matters more?</legend>
       <Slider
         id="flood-weight"
-        label="Flood exposure"
+        label="River and open-water flooding"
         value={floodWeight}
         onChange={(value) => onChange(value)}
       />

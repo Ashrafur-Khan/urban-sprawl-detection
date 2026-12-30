@@ -10,7 +10,7 @@ export function RankedList({ ranked, selectedId, onSelect }: Props) {
   if (ranked.length === 0) return <p>No settlements in this file.</p>;
   return (
     <section aria-label="Ranked settlements">
-      <h2>{ranked.length} settlements, highest priority first</h2>
+      <h2>{ranked.length} mapped settlements, highest priority first</h2>
       <ol className="ranked">
         {ranked.map(({ id, name, rank, priority, outline_year, confidence }) => (
           <li key={id}>

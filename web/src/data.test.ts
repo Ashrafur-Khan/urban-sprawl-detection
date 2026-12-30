@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import cells from "../public/data/cells.geojson?raw";
 import services from "../public/data/services.geojson?raw";
 import outlines from "../public/data/settlements.geojson?raw";
 import { loadMapData } from "./data";
@@ -8,9 +9,11 @@ const files: Record<string, Response> = {};
 
 beforeEach(() => {
   files.settlements = new Response(outlines);
+  files.cells = new Response(cells);
   files.services = new Response(services);
-  vi.stubGlobal("fetch", async (url: string) =>
-    url.includes("settlements") ? files.settlements : files.services,
+  vi.stubGlobal(
+    "fetch",
+    async (url: string) => files[Object.keys(files).find((name) => url.includes(name)) ?? ""],
   );
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -23,6 +26,13 @@ describe("loadMapData", () => {
       const expected = ["high", "medium", "low"][Math.min(doubts(properties).length, 2)];
       expect(properties.confidence, properties.id).toBe(expected);
     }
+  });
+
+  it("has one approximate shape for every settlement", async () => {
+    const { outlines, cells } = await loadMapData();
+    const ids = (features: { properties: { id: string } }[]) =>
+      features.map((f) => f.properties.id);
+    expect(ids(cells.features)).toEqual(ids(outlines.features));
   });
 
   it("points every nearest service at a service in the file", async () => {

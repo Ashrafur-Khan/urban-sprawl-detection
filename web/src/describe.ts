@@ -29,8 +29,6 @@ export function doubts(settlement: Settlement): string[] {
         missingServices.map((kind) => SERVICE_NAMES[kind].toLowerCase()),
         "disjunction",
       )} is mapped nearby, which may be a gap in the map.`,
-    settlement.in_2020_grid === false && "It does not appear in the map from about 2020.",
-    settlement.in_2020_grid === null && "It has not been checked against the map from about 2020.",
   ].filter((doubt) => doubt !== false);
 }
 

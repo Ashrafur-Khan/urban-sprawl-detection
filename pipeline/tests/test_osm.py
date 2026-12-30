@@ -28,6 +28,9 @@ def test_reads_each_kind_and_ignores_the_rest(osm_file):
         node(4, 90.43, 23.80, man_made="water_tap"),
         node(5, 90.44, 23.80, amenity="restaurant"),
         node(6, 91.40, 23.80, amenity="hospital"),
+        node(7, 90.45, 23.80, amenity="pharmacy"),
+        node(8, 90.46, 23.80, amenity="shelter"),
+        node(9, 90.47, 23.80, social_facility="shelter"),
     )
     services = read_services(path, INSIDE).set_index("id")
     assert services["kind"].to_dict() == {
@@ -35,6 +38,7 @@ def test_reads_each_kind_and_ignores_the_rest(osm_file):
         "n2": "health",
         "n3": "shelter",
         "n4": "water",
+        "n9": "shelter",
     }
     assert services.loc["n1", "name"] == "City Hospital"
 

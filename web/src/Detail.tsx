@@ -40,9 +40,11 @@ export function Detail({ settlement, total, onClose }: Props) {
       </p>
 
       <h3>
-        Flood exposure <span>{Math.round(exposure)}</span>
+        River and open-water flooding <span>{Math.round(exposure)}</span>
       </h3>
-      <p className="about">Share of its area flooded in each map</p>
+      <p className="about">
+        Share of its area flooded in each map. Water between buildings is mostly missed.
+      </p>
       <dl className="floods">
         {FLOOD_YEARS.map((year) => {
           const share = settlement[`flood_${year}`];
@@ -88,12 +90,7 @@ export function Detail({ settlement, total, onClose }: Props) {
 
 function Doubts({ reasons }: { reasons: string[] }) {
   if (reasons.length === 0) {
-    return (
-      <p>
-        All four flood maps cover it, services are mapped nearby, and it still appears in the map
-        from about 2020.
-      </p>
-    );
+    return <p>All four flood maps cover it and services are mapped nearby.</p>;
   }
   return (
     <ul className="doubts">

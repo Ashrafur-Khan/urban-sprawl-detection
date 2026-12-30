@@ -15,6 +15,20 @@ def _score() -> pa.Column:
     return pa.Column(float, pa.Check.in_range(0, 100))
 
 
+def _outline() -> pa.Column:
+    return pa.Column(
+        Geometry(crs=WGS84),
+        pa.Check(
+            lambda shapes: (
+                shapes.is_valid
+                & ~shapes.is_empty
+                & shapes.geom_type.isin(["Polygon", "MultiPolygon"])
+            ),
+            error="valid polygon",
+        ),
+    )
+
+
 SETTLEMENTS = pa.DataFrameSchema(
     {
         "id": pa.Column(str, pa.Check.str_length(min_value=1), unique=True),
@@ -30,21 +44,10 @@ SETTLEMENTS = pa.DataFrameSchema(
         "lat": pa.Column(float, pa.Check.in_range(-90, 90)),
         **{f"{kind}_m": _distance() for kind in KINDS},
         **{f"{kind}_id": pa.Column(object, nullable=True) for kind in KINDS},
-        "in_2020_grid": pa.Column(object, pa.Check.isin([True, False]), nullable=True),
         "exposure": _score(),
         "access_gap": _score(),
         "confidence": pa.Column(str, pa.Check.isin(["low", "medium", "high"])),
-        "geometry": pa.Column(
-            Geometry(crs=WGS84),
-            pa.Check(
-                lambda shapes: (
-                    shapes.is_valid
-                    & ~shapes.is_empty
-                    & shapes.geom_type.isin(["Polygon", "MultiPolygon"])
-                ),
-                error="valid polygon",
-            ),
-        ),
+        "geometry": _outline(),
     },
     strict=True,
 )
@@ -61,3 +64,5 @@ SERVICES = pa.DataFrameSchema(
     },
     strict=True,
 )
+
+CELLS = pa.DataFrameSchema({"id": pa.Column(str, unique=True), "geometry": _outline()}, strict=True)

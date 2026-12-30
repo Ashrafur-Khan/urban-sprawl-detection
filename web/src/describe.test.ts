@@ -41,9 +41,4 @@ describe("doubts", () => {
       "No health facility or school or community centre is mapped nearby, which may be a gap in the map.",
     );
   });
-
-  it("keeps gone from the 2020 map apart from never checked", () => {
-    expect(doubts(settlement("a", { in_2020_grid: false }))[0]).toContain("does not appear");
-    expect(doubts(settlement("a", { in_2020_grid: null }))[0]).toContain("not been checked");
-  });
 });

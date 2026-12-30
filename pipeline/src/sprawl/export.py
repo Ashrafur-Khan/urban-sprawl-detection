@@ -1,17 +1,22 @@
-"""Writes the two GeoJSON files the map reads."""
+"""Writes the three GeoJSON files the map reads."""
 
 import json
 from pathlib import Path
 
 import geopandas as gpd
 
-from .schema import SERVICES, SETTLEMENTS
+from .cells import approximate
+from .schema import CELLS, SERVICES, SETTLEMENTS
 
 
 def write(settlements: gpd.GeoDataFrame, services: gpd.GeoDataFrame, folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
-    _write(SETTLEMENTS.validate(settlements, lazy=True), folder / "settlements.geojson")
-    _write(SERVICES.validate(services, lazy=True), folder / "services.geojson")
+    settlements = SETTLEMENTS.validate(settlements, lazy=True)
+    services = SERVICES.validate(services, lazy=True)
+    cells = CELLS.validate(approximate(settlements), lazy=True)
+    _write(settlements, folder / "settlements.geojson")
+    _write(cells, folder / "cells.geojson")
+    _write(services, folder / "services.geojson")
 
 
 def _write(table: gpd.GeoDataFrame, path: Path) -> None:

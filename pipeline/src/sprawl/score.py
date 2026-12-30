@@ -12,7 +12,11 @@ CAP_M = 2000
 
 
 def exposure(table: pd.DataFrame) -> pd.Series:
-    """Mean share of the outline flooded, 0 to 100, over the flood maps that cover it."""
+    """Mean share of the outline flooded, 0 to 100, over the flood maps that cover it.
+
+    Flooded means river and open water only. The maps leave out permanent water, and they
+    miss most water between buildings.
+    """
     return (table[FLOOD_COLUMNS].mean(axis=1) * 100).round(1)
 
 
@@ -26,13 +30,11 @@ def access_gap(table: pd.DataFrame) -> pd.Series:
 
 
 def confidence(table: pd.DataFrame) -> pd.Series:
-    """High with no doubts, medium with one, low with two or more."""
-    doubts = (
-        table[FLOOD_COLUMNS].isna().any(axis=1).astype(int)
-        + table[SCORED_DISTANCES].isna().any(axis=1).astype(int)
-        + (table["in_2020_grid"] != True).astype(int)  # noqa: E712 (unknown is a doubt too)
-    )
-    return doubts.map(lambda count: ("high", "medium", "low")[min(count, 2)])
+    """One doubt for a missing flood map and one for a missing service, so high, medium or low."""
+    doubts = table[FLOOD_COLUMNS].isna().any(axis=1).astype(int) + table[
+        SCORED_DISTANCES
+    ].isna().any(axis=1).astype(int)
+    return doubts.map({0: "high", 1: "medium", 2: "low"})
 
 
 def add_scores(table: pd.DataFrame) -> pd.DataFrame:
