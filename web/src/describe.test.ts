@@ -19,6 +19,11 @@ describe("describeFlood", () => {
     expect(describeFlood(0)).toBe("0%");
     expect(describeFlood(null)).toBe("Not covered");
   });
+
+  it("never rounds up to the 1% that counts as mapped flooding", () => {
+    expect(describeFlood(0.0099)).toBe("Under 1%");
+    expect(describeFlood(0.01)).toBe("1%");
+  });
 });
 
 describe("doubts", () => {

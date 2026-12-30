@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import access from "../public/data/access.json?raw";
 import cells from "../public/data/cells.geojson?raw";
 import services from "../public/data/services.geojson?raw";
 import outlines from "../public/data/settlements.geojson?raw";
@@ -9,6 +10,7 @@ const files: Record<string, Response> = {};
 
 beforeEach(() => {
   files.settlements = new Response(outlines);
+  files.access = new Response(access);
   files.cells = new Response(cells);
   files.services = new Response(services);
   vi.stubGlobal(
@@ -60,6 +62,14 @@ describe("loadMapData", () => {
     ],
   ])("explains %s", async (_, response, message) => {
     files.settlements = response;
+    await expect(loadMapData()).rejects.toThrow(message);
+  });
+
+  it.each([
+    ["one settlement short", '{"rows": []}', "no record for sample-01"],
+    ["something else", "[]", "is not an access file"],
+  ])("refuses an access file that is %s", async (_, body, message) => {
+    files.access = new Response(body);
     await expect(loadMapData()).rejects.toThrow(message);
   });
 });

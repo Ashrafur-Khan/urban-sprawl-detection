@@ -1,5 +1,6 @@
 import type { FeatureCollection, LineString } from "geojson";
 import {
+  addProtocol,
   type ExpressionSpecification,
   type GeoJSONSource,
   LngLatBounds,
@@ -11,12 +12,22 @@ import {
   setWorkerUrl,
 } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+import { Protocol } from "pmtiles";
 import { useEffect, useRef, useState } from "react";
-import { type MapData, SERVICE_KINDS, type Settlement } from "./data";
+import {
+  dataUrl,
+  FLOOD_YEARS,
+  type FloodYear,
+  type MapData,
+  SCORED_FLOOD_YEARS,
+  SERVICE_KINDS,
+  type Settlement,
+} from "./data";
 import { mapIcon } from "./icons";
 import type { Ranked } from "./rank";
 
 setWorkerUrl(workerUrl);
+addProtocol("pmtiles", new Protocol().tile);
 
 /** OpenFreeMap needs no key and no account. Without it the settlements still draw, on blank ground. */
 const BASEMAP = "https://tiles.openfreemap.org/styles/positron";
@@ -31,6 +42,12 @@ const BLANK: StyleSpecification = {
 /** Below this zoom shapes are too small to tap, so each settlement is a dot and services hide. */
 const CLOSE_UP_ZOOM = 12;
 const TAPPABLE = ["dots", "shapes"];
+/** Credits the licences ask for. The background map brings its own. */
+const CREDIT = {
+  eo4sd:
+    '<a href="https://datacatalog.worldbank.org/search/dataset/0042071/">Settlements and floods: ESA EO4SD-Urban</a> (CC BY 4.0)',
+  osm: '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>',
+};
 const EMPTY: FeatureCollection = { type: "FeatureCollection", features: [] };
 const EMPTY_LINES: FeatureCollection<LineString> = { type: "FeatureCollection", features: [] };
 
@@ -59,6 +76,8 @@ export function MapView({ data, ranked, selected, onSelect }: Props) {
   const [map, setMap] = useState<MapLibre>();
   const [hasBasemap, setHasBasemap] = useState(true);
   const [exact, setExact] = useState(false);
+  const [floodYear, setFloodYear] = useState<FloodYear>();
+  const hasFloodMaps = isReal(data);
 
   useEffect(() => {
     let live: MapLibre | undefined;
@@ -81,6 +100,13 @@ export function MapView({ data, ranked, selected, onSelect }: Props) {
     source(map, "shapes")?.setData(withPriority(exact ? data.outlines : data.cells, ranked));
     source(map, "centres")?.setData(centres(ranked));
   }, [map, data, ranked, exact]);
+
+  useEffect(() => {
+    if (!map || !hasFloodMaps) return;
+    for (const year of FLOOD_YEARS) {
+      map.setLayoutProperty(`flood-${year}`, "visibility", year === floodYear ? "visible" : "none");
+    }
+  }, [map, hasFloodMaps, floodYear]);
 
   const selectedId = selected?.id;
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-ranking must not move the map.
@@ -109,10 +135,41 @@ export function MapView({ data, ranked, selected, onSelect }: Props) {
           />
           Exact outlines
         </label>
+        {hasFloodMaps && (
+          <label>
+            Flood map
+            <select
+              id="flood-year"
+              value={floodYear ?? ""}
+              onChange={({ target }) =>
+                setFloodYear(FLOOD_YEARS.find((year) => String(year) === target.value))
+              }
+            >
+              <option value="">None</option>
+              {FLOOD_YEARS.map((year) => (
+                <option key={year} value={year}>
+                  {year}
+                  {!SCORED_FLOOD_YEARS.includes(year) && ", not scored"}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {floodYear && (
+          <p>
+            <span className="swatch flooded" /> Flooded <span className="swatch water" /> Permanent
+            water
+          </p>
+        )}
         {!hasBasemap && <p>Background map unavailable</p>}
       </div>
     </div>
   );
+}
+
+/** Made-up settlements have made-up floods, which no flood map would match. */
+function isReal(data: MapData): boolean {
+  return !data.outlines.features.some(({ properties }) => properties.synthetic);
 }
 
 async function loadBasemap(): Promise<StyleSpecification | undefined> {
@@ -144,12 +201,23 @@ function createMap(container: HTMLElement, style: StyleSpecification, data: MapD
 
 function addLayers(map: MapLibre, data: MapData): void {
   for (const kind of SERVICE_KINDS) map.addImage(kind, mapIcon(kind), { pixelRatio: 2 });
-  map.addSource("shapes", { type: "geojson", data: EMPTY });
+  map.addSource("shapes", {
+    type: "geojson",
+    data: EMPTY,
+    attribution: isReal(data) ? CREDIT.eo4sd : "",
+  });
   map.addSource("centres", { type: "geojson", data: EMPTY });
-  map.addSource("services", { type: "geojson", data: data.services });
+  map.addSource("services", {
+    type: "geojson",
+    data: data.services,
+    attribution: isReal(data) ? CREDIT.osm : "",
+  });
   map.addSource("nearest", { type: "geojson", data: EMPTY });
 
   const firstLabel = map.getStyle().layers.find(({ type }) => type === "symbol")?.id;
+  if (isReal(data)) {
+    for (const year of FLOOD_YEARS) addFloodMap(map, year, firstLabel);
+  }
   map.addLayer(
     {
       id: "shapes",
@@ -195,11 +263,32 @@ function addLayers(map: MapLibre, data: MapData): void {
     maxzoom: CLOSE_UP_ZOOM,
     paint: {
       "circle-color": PRIORITY_COLOUR,
-      "circle-radius": 9,
+      // 1,624 dots cover the city when it fits the screen, so they start small.
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 3.5, 12, 8],
       "circle-stroke-color": "#fff",
-      "circle-stroke-width": 2,
+      "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 10, 0.5, 12, 1.5],
     },
   });
+}
+
+/** Hidden at first, so the browser downloads a flood map only when someone asks for it. */
+function addFloodMap(map: MapLibre, year: FloodYear, before: string | undefined): void {
+  const id = `flood-${year}`;
+  map.addSource(id, { type: "vector", url: `pmtiles://${dataUrl(`flood_${year}.pmtiles`)}` });
+  map.addLayer(
+    {
+      id,
+      type: "fill",
+      source: id,
+      "source-layer": "flood",
+      layout: { visibility: "none" },
+      paint: {
+        "fill-color": ["match", ["get", "class"], "flooded", "#2370cd", "#8fa3ad"],
+        "fill-opacity": 0.55,
+      },
+    },
+    before,
+  );
 }
 
 function addTooltip(map: MapLibre): void {

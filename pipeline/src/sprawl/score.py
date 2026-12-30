@@ -14,31 +14,33 @@ SCORED_DISTANCES = ["health_m", "shelter_m"]
 CAP_M = 2000
 
 
-def exposure(table: pd.DataFrame) -> pd.Series:
-    """Mean share of the outline flooded, 0 to 100, over the scored maps that cover it.
+def exposure(table: pd.DataFrame, floods: list[str] = SCORED_FLOODS) -> pd.Series:
+    """Mean share flooded, 0 to 100, over the scored maps that cover the settlement.
 
     Flooded means river and open water only. The maps leave out permanent water, and they
     miss most water between buildings.
     """
-    return (table[SCORED_FLOODS].mean(axis=1) * 100).round(1)
+    return (table[floods].mean(axis=1) * 100).round(1)
 
 
-def flood_mapped(table: pd.DataFrame) -> pd.Series:
-    """Whether any scored map shows at least 1% of the outline flooded.
+def flood_mapped(table: pd.DataFrame, floods: list[str] = SCORED_FLOODS) -> pd.Series:
+    """Whether any scored map shows at least 1% flooded.
 
     The rest get a group of their own. Ranked together they would all tie at zero and look
     safe, when the maps may only have missed the water.
     """
-    return table[SCORED_FLOODS].ge(MIN_FLOODED).any(axis=1)
+    return table[floods].ge(MIN_FLOODED).any(axis=1)
 
 
-def access_gap(table: pd.DataFrame) -> pd.Series:
+def access_gap(
+    table: pd.DataFrame, distances: list[str] = SCORED_DISTANCES, cap: int = CAP_M
+) -> pd.Series:
     """Mean distance to health and shelter as a share of the cap, 0 to 100.
 
     A missing distance means none is mapped within the cap, so it counts as the full cap.
     """
-    capped = table[SCORED_DISTANCES].fillna(CAP_M).clip(upper=CAP_M)
-    return (capped.mean(axis=1) / CAP_M * 100).round(1)
+    capped = table[distances].fillna(cap).clip(upper=cap)
+    return (capped.mean(axis=1) / cap * 100).round(1)
 
 
 def confidence(table: pd.DataFrame) -> pd.Series:

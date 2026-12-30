@@ -1,9 +1,10 @@
 import argparse
 import sys
 
-from . import audit, export, sample, sources
+from . import audit, dhaka, export, sample, sources, stability
 from .fetch import FetchError, fetch
-from .paths import AUDIT_REPORT, MANIFEST, RAW, WEB_DATA
+from .paths import AUDIT_REPORT, MANIFEST, RAW, REAL_DATA, SAMPLE_DATA, STABILITY_REPORT
+from .tiles import write_flood_tiles
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -14,7 +15,8 @@ def main(argv: list[str] | None = None) -> int:
     fetch_parser.add_argument("names", nargs="*", help="only these sources")
     fetch_parser.add_argument("--pin", action="store_true", help="record checksums still missing")
     commands.add_parser("audit", help="describe the downloads in docs/data-audit.md")
-    commands.add_parser("sample", help="write the made-up settlements the map uses for now")
+    commands.add_parser("sample", help="write the made-up settlements that the repository holds")
+    commands.add_parser("build", help="score the real settlements into web/real, which git ignores")
 
     args = parser.parse_args(argv)
     if args.command == "fetch":
@@ -22,9 +24,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "audit":
         AUDIT_REPORT.write_text(audit.report(sources.load(MANIFEST), RAW))
         print(f"wrote {AUDIT_REPORT}")
+    elif args.command == "sample":
+        export.write(*sample.build(), SAMPLE_DATA)
+        print(f"wrote {SAMPLE_DATA}")
     else:
-        export.write(*sample.build(), WEB_DATA)
-        print(f"wrote {WEB_DATA}")
+        floods = dhaka.read_floods(RAW)
+        settlements, services = dhaka.build(RAW, floods)
+        export.write(settlements, services, REAL_DATA)
+        write_flood_tiles(floods, REAL_DATA)
+        STABILITY_REPORT.write_text(stability.report(settlements))
+        print(f"wrote {REAL_DATA} and {STABILITY_REPORT}")
     return 0
 
 

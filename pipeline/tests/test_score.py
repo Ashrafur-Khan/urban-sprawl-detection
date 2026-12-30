@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from sprawl.score import FLOOD_COLUMNS, SCORED_FLOODS, add_scores
+from sprawl.score import FLOOD_COLUMNS, SCORED_FLOODS, access_gap, add_scores
 
 
 def scored(**changes):
@@ -73,3 +73,9 @@ def test_missing_water_changes_nothing_because_water_is_not_scored():
     with_water, without = scored(water_m=10.0), scored(water_m=None)
     columns = ["exposure", "access_gap", "confidence"]
     assert with_water[columns].equals(without[columns])
+
+
+def test_a_shorter_cap_counts_a_missing_service_as_that_cap():
+    table = pd.DataFrame({"health_m": [500.0, 1500.0, None], "shelter_m": [500.0, 500.0, 0.0]})
+    assert access_gap(table, cap=1000).tolist() == [50, 75, 50]
+    assert access_gap(table, ["health_m"], cap=1000).tolist() == [50, 100, 100]

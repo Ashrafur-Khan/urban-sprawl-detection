@@ -12,7 +12,9 @@ export function describeDistance(metres: number | null): string {
 }
 
 export function describeFlood(share: number | null): string {
-  return share === null ? "Not covered" : `${Math.round(share * 100)}%`;
+  if (share === null) return "Not covered";
+  // The same 1% decides whether a settlement has mapped flooding, so never round up to it.
+  return share > 0 && share < 0.01 ? "Under 1%" : `${Math.round(share * 100)}%`;
 }
 
 /** What makes this settlement's scores less certain, in the same order as the pipeline's rule. */

@@ -28,6 +28,11 @@ export function settlement(id: string, changes: Partial<Settlement> = {}): Settl
   };
 }
 
+/** What access.json holds. The loader joins it to the outlines by id. */
+export function accessFile(...settlements: Settlement[]) {
+  return { licence: "ODbL 1.0", source: "OpenStreetMap", rows: settlements };
+}
+
 export function mapData(...settlements: Settlement[]): MapData {
   return {
     outlines: { type: "FeatureCollection", features: settlements.map(triangle) },

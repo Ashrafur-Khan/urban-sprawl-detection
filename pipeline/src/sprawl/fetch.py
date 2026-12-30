@@ -16,7 +16,7 @@ TIMEOUT_S = 60
 # The World Bank refuses Python's default name, so say plainly what is asking.
 HEADERS = {"User-Agent": "open-data-fetch/0.1"}
 ZIP = b"PK\x03\x04"
-SIGNATURES = {"zip": (0, ZIP), "xlsx": (0, ZIP), "pdf": (0, b"%PDF"), "osm.pbf": (6, b"OSMHeader")}
+SIGNATURES = {"zip": (0, ZIP), "xlsx": (0, ZIP), "pdf": (0, b"%PDF")}
 
 
 class FetchError(RuntimeError):
