@@ -46,14 +46,17 @@ def access_gap(
 
 
 def confidence(table: pd.DataFrame) -> pd.Series:
-    """One doubt for a missing flood map and one for a missing service, so high, medium or low.
+    """One doubt for a missing flood map and one for a missing service. Two make it low.
+
+    Never above medium for now, because OpenStreetMap has only about a third of the city's
+    registered private hospitals and clinics. Raise the first label once that improves.
 
     Always low where OpenStreetMap is nearly empty, because then no distance can be trusted.
     """
     missing = [table[columns].isna().any(axis=1) for columns in (SCORED_FLOODS, SCORED_DISTANCES)]
     doubts = missing[0].astype(int) + missing[1].astype(int)
     doubts = doubts.mask(table["mapped_places"] < MIN_PLACES, 2)
-    return doubts.map({0: "high", 1: "medium", 2: "low"})
+    return doubts.map({0: "medium", 1: "medium", 2: "low"})
 
 
 def add_scores(table: pd.DataFrame) -> pd.DataFrame:

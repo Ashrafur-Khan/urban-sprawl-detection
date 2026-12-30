@@ -14,7 +14,7 @@ type Access = {
   /** Places of any kind that OpenStreetMap has within the cap. */
   mapped_places: number;
   access_gap: number;
-  confidence: "low" | "medium" | "high";
+  confidence: "low" | "medium";
 } & Record<`${ServiceKind}_m`, number | null> &
   Record<`${ServiceKind}_id`, string | null>;
 

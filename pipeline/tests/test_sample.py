@@ -29,7 +29,7 @@ def test_every_record_says_it_is_made_up(built):
 
 def test_it_shows_every_state_the_map_must_handle(built):
     settlements, _ = built
-    assert set(settlements["confidence"]) == {"low", "medium", "high"}
+    assert set(settlements["confidence"]) == {"low", "medium"}
     assert settlements["flood_2004"].isna().any()
     assert set(settlements["flood_mapped"]) == {True, False}
     assert settlements["water_m"].isna().any()
@@ -59,7 +59,7 @@ def test_nothing_from_openstreetmap_reaches_the_settlement_file(built, tmp_path)
         ("access_gap", None),
         ("flood_2007", 1.5),
         ("health_m", -1.0),
-        ("confidence", "certain"),
+        ("confidence", "high"),
         ("name", ""),
         ("area_ha", 0.0),
         ("id", "sample-02"),

@@ -24,7 +24,7 @@ export function settlement(id: string, changes: Partial<Settlement> = {}): Settl
     exposure: 50,
     flood_mapped: true,
     access_gap: 50,
-    confidence: "high",
+    confidence: "medium",
     ...changes,
   };
 }

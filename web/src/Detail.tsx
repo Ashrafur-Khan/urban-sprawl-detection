@@ -97,6 +97,12 @@ export function Detail({ settlement, total, onClose }: Props) {
             Confidence <span>{confidence}</span>
           </h3>
           <Doubts reasons={doubts(settlement)} />
+          {confidence === "medium" && (
+            <p className="about">
+              Nothing reads higher than medium yet, because OpenStreetMap has only about a third of
+              the city's registered private hospitals and clinics.
+            </p>
+          )}
         </>
       )}
     </section>

@@ -66,6 +66,7 @@ describe("App", () => {
     expect(detail.textContent).toContain("Rank 2 of 2");
     expect(detail.textContent).toContain("None mapped within 2 km");
     expect(document.activeElement?.textContent).toBe("Sample remote");
+    expect(detail.textContent).toContain("Nothing reads higher than medium yet");
 
     fireEvent.change(screen.getByLabelText("River and open-water flooding"), {
       target: { value: "0" },

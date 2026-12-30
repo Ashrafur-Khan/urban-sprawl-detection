@@ -15,7 +15,7 @@ def scored(**changes):
 
 def test_the_middle_of_every_range_scores_fifty():
     row = scored()
-    assert (row.exposure, row.access_gap, row.confidence) == (50, 50, "high")
+    assert (row.exposure, row.access_gap, row.confidence) == (50, 50, "medium")
 
 
 @pytest.mark.parametrize(("share", "expected"), [(0.0, 0), (1.0, 100)])
@@ -64,7 +64,7 @@ def test_access_gap(health, shelter, expected):
         ({"health_m": None}, "medium"),
         ({"health_m": None, "shelter_m": None}, "medium"),
         ({"flood_2004": None, "health_m": None}, "low"),
-        ({"mapped_places": 100}, "high"),
+        ({"mapped_places": 100}, "medium"),
         ({"mapped_places": 99}, "low"),
         ({"mapped_places": 0, "health_m": None}, "low"),
     ],

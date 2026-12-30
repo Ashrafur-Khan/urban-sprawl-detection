@@ -48,7 +48,7 @@ SETTLEMENTS = pa.DataFrameSchema(
         "exposure": _score(),
         "flood_mapped": pa.Column(bool),
         "access_gap": _score(),
-        "confidence": pa.Column(str, pa.Check.isin(["low", "medium", "high"])),
+        "confidence": pa.Column(str, pa.Check.isin(["low", "medium"])),
         "geometry": _outline(),
     },
     strict=True,

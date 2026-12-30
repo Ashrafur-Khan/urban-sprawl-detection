@@ -26,9 +26,7 @@ describe("loadMapData", () => {
     expect(data.outlines.features).toHaveLength(24);
     for (const { properties } of data.outlines.features) {
       const expected =
-        properties.mapped_places < MIN_PLACES
-          ? "low"
-          : ["high", "medium", "low"][doubts(properties).length];
+        properties.mapped_places < MIN_PLACES || doubts(properties).length > 1 ? "low" : "medium";
       expect(properties.confidence, properties.id).toBe(expected);
     }
   });

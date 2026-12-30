@@ -50,7 +50,7 @@ The 100 m reach, the 2 km cap and the equal weights are our own starting values.
 
 Settlements with under 1% flooded in every scored map go in a "no mapped flooding" group instead of the ranking. The maps miss most water between buildings, so that group is not known to be safe.
 
-A settlement gets high confidence when all three scored flood maps cover it and both services are mapped within the cap. Confidence is always low where OpenStreetMap has fewer than 100 places of any kind within 2 km, because distances there say more about the map than the services.
+Confidence stops at medium for now, because OpenStreetMap has only about a third of the city's registered private hospitals and clinics. It is low when a scored flood map misses the settlement and a service is not mapped within the cap. It is always low where OpenStreetMap has fewer than 100 places of any kind within 2 km, because distances there say more about the map than the services.
 
 Water points are shown but not scored, because most slum households share a tap in their own compound and distance hides the real problems.
 
