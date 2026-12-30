@@ -1,3 +1,58 @@
 # Urban sprawl detection
 
 A map that ranks Dhaka's known informal settlements by flood exposure and distance to services. It uses published data and trains no models.
+
+**Status:** a working shell on made-up settlements. The real files have not been opened yet, so nothing on the map describes a real place. See [the data audit](docs/data-audit.md).
+
+## Run the map
+
+```bash
+cd web
+npm ci
+npm run dev
+```
+
+## Get and check the data
+
+Needs [uv](https://docs.astral.sh/uv/). The full download is about 420 MB, most of it the OpenStreetMap extract.
+
+```bash
+cd pipeline
+uv run sprawl fetch --pin   # download every source and record any missing checksum
+uv run sprawl audit         # write docs/data-audit.md
+```
+
+Once a checksum is recorded, `uv run sprawl fetch` verifies each file and refuses one that has changed. To accept a new version, set that source's `retrieved`, `bytes` and `sha256` to `null` in `data/sources.json` and run with `--pin` again.
+
+`uv run sprawl sample` rebuilds the made-up settlements.
+
+## Layout
+
+| Folder | Holds |
+| --- | --- |
+| `pipeline/` | Python: download, audit, score, export |
+| `web/` | React and MapLibre map, built to static files |
+| `data/` | The source manifest. Downloads go to `data/raw/`, which git ignores |
+| `docs/` | The data audit |
+
+## The draft score
+
+Both parts run from 0 to 100, and sliders set how much each counts.
+
+- **Flood exposure:** share of the settlement's area flooded, averaged over the 2004, 2007, 2014 and 2016 maps.
+- **Access gap:** straight-line distance to the nearest health facility and nearest shelter, each capped at 2 km, averaged. Schools and community centres stand in for shelter for now.
+
+The 2 km cap and the equal weights are our own starting values. The score ranks settlements against each other. It does not predict damage or count people in danger.
+
+Water points are shown but not scored, because most slum households share a tap in their own compound and distance hides the real problems.
+
+## Checks
+
+```bash
+cd pipeline && uv run ruff check && uv run pytest
+cd web && npm run lint && npm test && npm run build
+```
+
+## Licence
+
+Code is MIT. Each data source keeps its own licence, listed in `data/sources.json`. The background map is [OpenFreeMap](https://openfreemap.org), drawn from OpenStreetMap.
