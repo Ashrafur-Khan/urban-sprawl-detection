@@ -65,6 +65,7 @@ def _download(url: str, path: Path, attempts: int) -> None:
                 return
             reason = f"got {path.stat().st_size} of {expected} bytes"
         except urllib.error.HTTPError as error:
+            error.close()
             reason = f"the server answered {error.code}"
             if error.code < 500 and error.code != 429:
                 raise FetchError(reason) from error
