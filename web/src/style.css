@@ -198,6 +198,11 @@ output {
   height: 12px;
   background: linear-gradient(90deg, #f6d5bf, #e9a27f, #d2714f, #a8452b, #6f2413);
 }
+.unranked {
+  width: 12px;
+  height: 12px;
+  background: #8b979c;
+}
 .service-icon {
   width: 18px;
   height: 18px;
@@ -277,6 +282,13 @@ output {
   line-height: 1;
   color: var(--priority);
 }
+.notice {
+  margin-top: 12px;
+}
+.floods small {
+  grid-column: 1 / -1;
+  text-align: left;
+}
 .detail h3 {
   display: flex;
   justify-content: space-between;
@@ -294,6 +306,9 @@ dl > div {
   align-items: center;
   gap: 12px;
   padding: 4px 0;
+}
+.floods > div {
+  align-items: baseline;
 }
 .floods dt {
   width: 2.5em;

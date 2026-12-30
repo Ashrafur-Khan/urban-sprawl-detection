@@ -33,7 +33,7 @@ const listed = async () => {
 describe("App", () => {
   it("lists settlements by priority, with the year of each outline", async () => {
     render(<App />);
-    expect(await screen.findByText("2 mapped settlements, highest priority first")).toBeTruthy();
+    expect(await screen.findByText("2 probable settlements, highest priority first")).toBeTruthy();
     expect(await listed()).toEqual(["flooded", "remote"]);
     expect(screen.getAllByText(/2017 outline/)).toHaveLength(2);
   });
@@ -70,6 +70,21 @@ describe("App", () => {
     expect(document.activeElement?.id).toBe("remote");
   });
 
+  it("keeps settlements with no mapped flooding apart and never calls them safe", async () => {
+    const dry = settlement("dry", { exposure: 0, flood_mapped: false, access_gap: 95 });
+    serve(mapData(dry, flooded));
+    render(<App />);
+    const group = await screen.findByRole("region", { name: "1 with no mapped flooding" });
+    expect(within(group).getAllByRole("button")).toHaveLength(1);
+    expect(screen.getByRole("region", { name: /^1 probable/ }).textContent).not.toContain("dry");
+
+    fireEvent.click(within(group).getByRole("button"));
+    const detail = screen.getByRole("region", { name: "Settlement details" });
+    expect(detail.textContent).toContain("not known to be safe");
+    expect(detail.textContent).not.toContain("Rank");
+    expect(detail.textContent).not.toContain("Confidence");
+  });
+
   it("warns about made-up data, and only then", async () => {
     render(<App />);
     expect(await screen.findByText("Made-up data.")).toBeTruthy();
@@ -78,7 +93,7 @@ describe("App", () => {
     const real = settlement("real", { synthetic: false });
     serve(mapData(real));
     render(<App />);
-    await screen.findByText(/1 mapped settlement/);
+    await screen.findByText(/1 probable settlement/);
     expect(screen.queryByText("Made-up data.")).toBeNull();
   });
 

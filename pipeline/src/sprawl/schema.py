@@ -45,6 +45,7 @@ SETTLEMENTS = pa.DataFrameSchema(
         **{f"{kind}_m": _distance() for kind in KINDS},
         **{f"{kind}_id": pa.Column(object, nullable=True) for kind in KINDS},
         "exposure": _score(),
+        "flood_mapped": pa.Column(bool),
         "access_gap": _score(),
         "confidence": pa.Column(str, pa.Check.isin(["low", "medium", "high"])),
         "geometry": _outline(),

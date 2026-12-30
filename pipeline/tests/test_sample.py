@@ -29,6 +29,7 @@ def test_it_shows_every_state_the_map_must_handle(built):
     settlements, _ = built
     assert set(settlements["confidence"]) == {"low", "medium", "high"}
     assert settlements["flood_2004"].isna().any()
+    assert set(settlements["flood_mapped"]) == {True, False}
     assert settlements["water_m"].isna().any()
     assert settlements["health_m"].isna().any()
 

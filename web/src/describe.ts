@@ -1,4 +1,4 @@
-import { CAP_KM, FLOOD_YEARS, type ServiceKind, type Settlement } from "./data";
+import { CAP_KM, SCORED_FLOOD_YEARS, type ServiceKind, type Settlement } from "./data";
 
 export const SERVICE_NAMES: Record<ServiceKind, string> = {
   health: "Health facility",
@@ -17,7 +17,7 @@ export function describeFlood(share: number | null): string {
 
 /** What makes this settlement's scores less certain, in the same order as the pipeline's rule. */
 export function doubts(settlement: Settlement): string[] {
-  const missingYears = FLOOD_YEARS.filter((year) => settlement[`flood_${year}`] === null);
+  const missingYears = SCORED_FLOOD_YEARS.filter((year) => settlement[`flood_${year}`] === null);
   const missingServices = (["health", "shelter"] as const).filter(
     (kind) => settlement[`${kind}_m`] === null,
   );

@@ -56,14 +56,20 @@ function Explorer({ data }: { data: MapData }) {
         <div className="browse">
           <Weights floodWeight={floodWeight} onChange={setFloodWeight} />
           <Legend />
-          <RankedList ranked={ranked} selectedId={selectedId} onSelect={setSelectedId} />
+          <RankedList settlements={ranked} selectedId={selectedId} onSelect={setSelectedId} />
           <p className="limits">
-            The score ranks these mapped settlements against each other. It does not predict damage
-            or count people in danger, and the flood maps mostly miss flooded streets. Squares show
-            roughly where a settlement is.
+            These are probable settlements, drawn from satellite images and not confirmed on the
+            ground. The score ranks them against each other. It does not predict damage or count
+            people in danger. Squares show roughly where a settlement is.
           </p>
         </div>
-        {selected && <Detail settlement={selected} total={ranked.length} onClose={close} />}
+        {selected && (
+          <Detail
+            settlement={selected}
+            total={ranked.filter(({ rank }) => rank !== null).length}
+            onClose={close}
+          />
+        )}
       </main>
     </>
   );
@@ -74,6 +80,9 @@ function Legend() {
     <ul className="legend" aria-label="Map symbols">
       <li>
         <span className="ramp" /> Lower to higher priority
+      </li>
+      <li>
+        <span className="unranked" /> No mapped flooding
       </li>
       {SERVICE_KINDS.map((kind) => (
         <li key={kind}>

@@ -39,12 +39,14 @@ Once a checksum is recorded, `uv run sprawl fetch` verifies each file and refuse
 
 Both parts run from 0 to 100, and sliders set how much each counts.
 
-- **River and open-water flooding:** share of the settlement's area flooded, averaged over the 2004, 2007, 2014 and 2016 maps.
+- **River and open-water flooding:** share of the settlement's area flooded, averaged over the 2004, 2007 and 2014 maps. The 2016 map is shown but not scored, because it marks almost no settlement as flooded.
 - **Access gap:** straight-line distance to the nearest health facility and nearest shelter, each capped at 2 km, averaged. Schools and community centres stand in for shelter for now.
 
 The 2 km cap and the equal weights are our own starting values. The score ranks settlements against each other. It does not predict damage or count people in danger.
 
-A settlement gets high confidence when all four flood maps cover it and both services are mapped within the cap.
+Settlements with under 1% flooded in every scored map go in a "no mapped flooding" group instead of the ranking. The maps miss most water between buildings, so that group is not known to be safe.
+
+A settlement gets high confidence when all three scored flood maps cover it and both services are mapped within the cap.
 
 Water points are shown but not scored, because most slum households share a tap in their own compound and distance hides the real problems.
 

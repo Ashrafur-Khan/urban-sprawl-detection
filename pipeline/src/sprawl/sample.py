@@ -38,9 +38,14 @@ def settlements(rng: random.Random) -> gpd.GeoDataFrame:
                 "geometry": _hexagon(centre, rng.uniform(110, 420)),
             }
         )
+    # Follow the real files: 2016 shows no flooding, and many settlements have none in any map.
+    for number, record in enumerate(records):
+        record["flood_2016"] = 0.0
+        if number % 5 == 2:
+            record.update(dict.fromkeys(FLOOD_COLUMNS, 0.0))
     # Show the awkward case too: flood maps that miss an outline.
     records[4]["flood_2004"] = None
-    records[10]["flood_2004"] = records[10]["flood_2016"] = None
+    records[10]["flood_2004"] = records[10]["flood_2007"] = None
 
     table = gpd.GeoDataFrame(records, crs=METRIC)
     table[FLOOD_COLUMNS] = table[FLOOD_COLUMNS].astype(float)

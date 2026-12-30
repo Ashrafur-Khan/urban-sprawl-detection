@@ -22,16 +22,16 @@ describe("describeFlood", () => {
 });
 
 describe("doubts", () => {
-  it("has none when everything is known, even without a water point", () => {
-    expect(doubts(settlement("a", { water_m: null }))).toEqual([]);
+  it("has none when everything scored is known", () => {
+    expect(doubts(settlement("a", { water_m: null, flood_2016: null }))).toEqual([]);
   });
 
   it("names each missing flood map", () => {
     expect(doubts(settlement("a", { flood_2004: null }))).toEqual([
       "It is missing from the 2004 flood map.",
     ]);
-    expect(doubts(settlement("a", { flood_2004: null, flood_2016: null }))).toEqual([
-      "It is missing from the 2004 and 2016 flood maps.",
+    expect(doubts(settlement("a", { flood_2004: null, flood_2014: null }))).toEqual([
+      "It is missing from the 2004 and 2014 flood maps.",
     ]);
   });
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { FLOOD_YEARS, SERVICE_KINDS } from "./data";
+import { FLOOD_YEARS, SCORED_FLOOD_YEARS, SERVICE_KINDS } from "./data";
 import { describeDistance, describeFlood, doubts, SERVICE_NAMES } from "./describe";
 import { ServiceIcon } from "./icons";
 import type { Ranked } from "./rank";
@@ -30,14 +30,21 @@ export function Detail({ settlement, total, onClose }: Props) {
         Outline from {outline_year}, {area_ha} hectares
       </p>
 
-      <p className="headline">
-        <strong>{Math.round(priority)}</strong>
-        <span>
-          priority out of 100
-          <br />
-          Rank {rank} of {total}
-        </span>
-      </p>
+      {priority === null ? (
+        <p className="notice">
+          <strong>No mapped flooding.</strong> The maps show no river or open-water flooding here,
+          but they miss most water between buildings. It is not ranked, and not known to be safe.
+        </p>
+      ) : (
+        <p className="headline">
+          <strong>{Math.round(priority)}</strong>
+          <span>
+            priority out of 100
+            <br />
+            Rank {rank} of {total}
+          </span>
+        </p>
+      )}
 
       <h3>
         River and open-water flooding <span>{Math.round(exposure)}</span>
@@ -56,6 +63,7 @@ export function Detail({ settlement, total, onClose }: Props) {
                   <span style={{ width: `${(share ?? 0) * 100}%` }} />
                 </span>
                 {describeFlood(share)}
+                {!SCORED_FLOOD_YEARS.includes(year) && <small>Shown, not scored</small>}
               </dd>
             </div>
           );
@@ -80,17 +88,21 @@ export function Detail({ settlement, total, onClose }: Props) {
         ))}
       </dl>
 
-      <h3>
-        Confidence <span>{confidence}</span>
-      </h3>
-      <Doubts reasons={doubts(settlement)} />
+      {priority !== null && (
+        <>
+          <h3>
+            Confidence <span>{confidence}</span>
+          </h3>
+          <Doubts reasons={doubts(settlement)} />
+        </>
+      )}
     </section>
   );
 }
 
 function Doubts({ reasons }: { reasons: string[] }) {
   if (reasons.length === 0) {
-    return <p>All four flood maps cover it and services are mapped nearby.</p>;
+    return <p>All three scored flood maps cover it and services are mapped nearby.</p>;
   }
   return (
     <ul className="doubts">

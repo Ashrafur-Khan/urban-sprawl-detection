@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from sprawl.score import FLOOD_COLUMNS, add_scores
+from sprawl.score import FLOOD_COLUMNS, SCORED_FLOODS, add_scores
 
 
 def scored(**changes):
@@ -23,8 +23,28 @@ def test_exposure_reaches_both_ends(share, expected):
 
 
 def test_exposure_ignores_flood_maps_that_miss_the_outline():
-    row = scored(flood_2004=None, flood_2007=0.2, flood_2014=0.4, flood_2016=0.6)
-    assert row.exposure == 40
+    assert scored(flood_2004=None, flood_2007=0.2, flood_2014=0.4).exposure == 30
+
+
+@pytest.mark.parametrize("share", [0.0, 1.0, None])
+def test_2016_changes_nothing_because_it_is_not_scored(share):
+    columns = ["exposure", "flood_mapped", "access_gap", "confidence"]
+    assert scored(flood_2016=share)[columns].equals(scored()[columns])
+
+
+@pytest.mark.parametrize(
+    ("shares", "expected"),
+    [
+        ((0.0, 0.0, 0.0), False),
+        ((0.009, 0.009, 0.009), False),
+        ((0.0, 0.01, 0.0), True),
+        ((None, 0.0, 0.0), False),
+        ((None, None, 0.3), True),
+    ],
+)
+def test_flood_mapped_needs_one_percent_in_one_scored_map(shares, expected):
+    row = scored(flood_2016=1.0, **dict(zip(SCORED_FLOODS, shares, strict=True)))
+    assert row.flood_mapped == expected
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,8 @@
 import type { Feature, FeatureCollection, MultiPolygon, Point, Polygon } from "geojson";
 
 export const FLOOD_YEARS = [2004, 2007, 2014, 2016] as const;
+/** 2016 is shown but not scored, because it marks almost no settlement as flooded. */
+export const SCORED_FLOOD_YEARS: readonly FloodYear[] = [2004, 2007, 2014];
 export const SERVICE_KINDS = ["health", "shelter", "water"] as const;
 /** Distances are only recorded up to here. The pipeline uses the same cap. */
 export const CAP_KM = 2;
@@ -18,6 +20,8 @@ export type Settlement = {
   lon: number;
   lat: number;
   exposure: number;
+  /** False when no scored flood map shows water in the outline. That does not mean it is safe. */
+  flood_mapped: boolean;
   access_gap: number;
   confidence: "low" | "medium" | "high";
 } & Record<`flood_${FloodYear}`, number | null> &
@@ -34,7 +38,14 @@ export type MapData = { outlines: Outlines; cells: Cells; services: Services };
 
 export async function loadMapData(): Promise<MapData> {
   const [outlines, cells, services] = await Promise.all([
-    loadFeatures("settlements.geojson", ["id", "name", "outline_year", "exposure", "access_gap"]),
+    loadFeatures("settlements.geojson", [
+      "id",
+      "name",
+      "outline_year",
+      "exposure",
+      "flood_mapped",
+      "access_gap",
+    ]),
     loadFeatures("cells.geojson", ["id"]),
     loadFeatures("services.geojson", ["id", "kind"]),
   ]);

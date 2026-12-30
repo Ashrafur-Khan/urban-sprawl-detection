@@ -20,7 +20,8 @@ setWorkerUrl(workerUrl);
 
 /** OpenFreeMap needs no key and no account. Without it the settlements still draw, on blank ground. */
 const BASEMAP = "https://tiles.openfreemap.org/styles/positron";
-const PADDING_PX = 48;
+/** Extra room at the top keeps settlements clear of the outline switch. */
+const PADDING_PX = { top: 88, right: 48, bottom: 48, left: 48 };
 const BASEMAP_TIMEOUT_MS = 5000;
 const BLANK: StyleSpecification = {
   version: 8,
@@ -33,13 +34,18 @@ const TAPPABLE = ["dots", "shapes"];
 const EMPTY: FeatureCollection = { type: "FeatureCollection", features: [] };
 const EMPTY_LINES: FeatureCollection<LineString> = { type: "FeatureCollection", features: [] };
 
-/** Priority 0 to 100, light to dark. The legend in style.css uses the same five steps. */
-const PRIORITY_COLOUR: ExpressionSpecification = [
-  "interpolate",
-  ["linear"],
-  ["get", "priority"],
-  ...[10, "#f6d5bf", 30, "#e9a27f", 50, "#d2714f", 70, "#a8452b", 90, "#6f2413"],
-] as ExpressionSpecification;
+/** Priority 0 to 100, light to dark, and grey for no mapped flooding. The legend in style.css uses the same five steps. */
+const PRIORITY_COLOUR = [
+  "case",
+  ["==", ["get", "priority"], null],
+  "#8b979c",
+  [
+    "interpolate",
+    ["linear"],
+    ["get", "priority"],
+    ...[10, "#f6d5bf", 30, "#e9a27f", 50, "#d2714f", 70, "#a8452b", 90, "#6f2413"],
+  ],
+] as unknown as ExpressionSpecification;
 
 type Props = {
   data: MapData;
@@ -201,7 +207,10 @@ function addTooltip(map: MapLibre): void {
   map.on("mousemove", TAPPABLE, ({ features, lngLat }) => {
     map.getCanvas().style.cursor = "pointer";
     const { name, rank } = features?.[0]?.properties ?? {};
-    popup.setLngLat(lngLat).setText(`${name}, rank ${rank}`).addTo(map);
+    popup
+      .setLngLat(lngLat)
+      .setText(rank ? `${name}, rank ${rank}` : `${name}, no mapped flooding`)
+      .addTo(map);
   });
   map.on("mouseleave", TAPPABLE, () => {
     map.getCanvas().style.cursor = "";

@@ -50,6 +50,17 @@ describe("rankSettlements", () => {
     expect(ranked).toMatchObject([{ priority: 0, rank: 1 }]);
   });
 
+  it("puts settlements with no mapped flooding last, unranked and furthest first", () => {
+    const near = settlement("near", { flood_mapped: false, exposure: 0, access_gap: 20 });
+    const far = settlement("far", { flood_mapped: false, exposure: 0, access_gap: 100 });
+    const ranked = rankSettlements([near, far, flooded], 0);
+    expect(ranked).toMatchObject([
+      { id: "flooded", rank: 1 },
+      { id: "far", rank: null, priority: null },
+      { id: "near", rank: null, priority: null },
+    ]);
+  });
+
   it("keeps the order of its input untouched and accepts an empty list", () => {
     const input = [remote, flooded];
     rankSettlements(input, 50);
