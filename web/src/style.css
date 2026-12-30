@@ -1,0 +1,376 @@
+:root {
+  color-scheme: light;
+  --ink: #14232b;
+  --soft: #52626a;
+  --line: #d9dfdc;
+  --paper: #fff;
+  --flood: #2370cd;
+  --priority: #a8452b;
+  --sample: #ffd23f;
+  font:
+    16px / 1.45 "Hind Siliguri",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+#root {
+  display: flex;
+  flex-direction: column;
+}
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+h1,
+h2,
+h3,
+strong {
+  font-weight: 600;
+  line-height: 1.2;
+}
+ol,
+ul {
+  list-style: none;
+}
+small,
+.about {
+  color: var(--soft);
+  font-size: 14px;
+}
+
+header {
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 16px 10px;
+}
+header h1 {
+  font-size: 24px;
+}
+header p {
+  color: #c3d0d3;
+  font-size: 15px;
+}
+.made-up {
+  background: var(--sample);
+  padding: 6px 16px;
+  font-size: 14px;
+}
+.message {
+  padding: 24px 16px;
+}
+
+/* On a phone the map stays put and the list scrolls beneath it. */
+main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: 42% 1fr / 1fr;
+}
+.map {
+  position: relative;
+}
+.map .map-canvas {
+  position: absolute;
+  inset: 0;
+}
+.map-notes {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: var(--paper);
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.map-notes label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.map-notes input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--priority);
+}
+.map-notes p {
+  padding-bottom: 6px;
+}
+.browse,
+.detail {
+  overflow-y: auto;
+  padding: 16px;
+}
+.has-selection .browse {
+  display: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.quiet {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.quiet:disabled {
+  color: var(--soft);
+  text-decoration: none;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid var(--flood);
+  outline-offset: 2px;
+}
+h2:focus-visible {
+  outline: none;
+}
+
+.weights {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.weights legend {
+  padding: 0 0 6px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  accent-color: var(--priority);
+}
+output {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 8px 0 20px;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ramp {
+  width: 64px;
+  height: 12px;
+  background: linear-gradient(90deg, #f6d5bf, #e9a27f, #d2714f, #a8452b, #6f2413);
+}
+.unranked {
+  width: 12px;
+  height: 12px;
+  background: #8b979c;
+}
+.service-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: var(--ink);
+}
+
+.bar {
+  display: block;
+  height: 6px;
+  margin: 4px 0;
+  background: #edf0ee;
+}
+.bar > span {
+  display: block;
+  height: 100%;
+  background: var(--priority);
+}
+.browse h2 {
+  font-size: 19px;
+}
+.ranked {
+  margin: 8px -16px 16px;
+}
+.ranked button {
+  display: grid;
+  grid-template: auto auto auto / 28px 1fr auto;
+  align-items: baseline;
+  column-gap: 8px;
+  width: 100%;
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+.ranked button:hover {
+  background: #f4f6f4;
+}
+.ranked button[aria-pressed="true"] {
+  background: #fbeade;
+}
+.ranked button:focus-visible {
+  outline-offset: -3px;
+}
+.rank {
+  color: var(--soft);
+}
+.name,
+.priority {
+  font-weight: 600;
+}
+.rank,
+.priority {
+  font-variant-numeric: tabular-nums;
+}
+.ranked .bar,
+.ranked .about {
+  grid-column: 2 / -1;
+}
+.limits {
+  font-size: 14px;
+  color: var(--soft);
+}
+
+.detail h2 {
+  font-size: 26px;
+}
+.headline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 4px;
+}
+.headline strong {
+  font-size: 56px;
+  line-height: 1;
+  color: var(--priority);
+}
+.notice {
+  margin-top: 12px;
+}
+.floods small {
+  grid-column: 1 / -1;
+  text-align: left;
+}
+.detail h3 {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 18px;
+}
+dl {
+  margin-top: 6px;
+}
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+.floods > div {
+  align-items: baseline;
+}
+.floods dt {
+  width: 2.5em;
+}
+.floods dd {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 5.5em;
+  align-items: center;
+  gap: 12px;
+  text-align: right;
+}
+.floods .bar {
+  height: 10px;
+}
+.floods .bar > span {
+  background: var(--flood);
+}
+.services dt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.services dd {
+  text-align: right;
+}
+.doubts {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.maplibregl-popup-content {
+  padding: 6px 10px;
+  font:
+    14px "Hind Siliguri",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+}
+
+@media (min-width: 720px) {
+  main {
+    grid-template: 1fr / 340px 1fr;
+  }
+  .map {
+    order: 1;
+  }
+  .detail {
+    grid-area: 1 / 1;
+  }
+}
+@media (min-width: 1100px) {
+  main.has-selection {
+    grid-template-columns: 340px 1fr 340px;
+  }
+  .has-selection .browse {
+    display: block;
+  }
+  .detail {
+    grid-area: auto;
+    order: 2;
+  }
+}

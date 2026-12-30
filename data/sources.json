@@ -1,0 +1,110 @@
+{
+  "settlements_2017": {
+    "title": "Dhaka informal settlements 2017 (ESA EO4SD-Urban)",
+    "used_for": "The outlines we rank",
+    "page": "https://energydata.info/dataset/dhaka-bangladesh-informal-settlements-esa-eo4sd-urban",
+    "url": "https://datacatalogfiles.worldbank.org/ddh-published/0041703/1/DR0052090/eo4sd_dhaka_informal_2017.zip",
+    "licence": "CC BY 4.0",
+    "published": "2017",
+    "format": "zip",
+    "retrieved": "2026-12-30",
+    "bytes": 4322630,
+    "sha256": "68832db9c8a5252fe073146d2952ecf2a3b9afb851903f125243190327c7b8bd"
+  },
+  "flood_2004": {
+    "title": "Dhaka flood map 2004 (ESA EO4SD-Urban)",
+    "used_for": "Flood exposure",
+    "page": "https://datacatalog.worldbank.org/search/dataset/0042071/dhaka-bangladesh-flood-maps-esa-eo4sd-urban",
+    "url": "https://datacatalogfiles.worldbank.org/ddh-published/0042071/1/DR0052623/eo4sd_dhaka_flood_2004.zip",
+    "licence": "CC BY 4.0",
+    "published": "2020-01-14",
+    "format": "zip",
+    "retrieved": "2026-12-30",
+    "bytes": 8593438,
+    "sha256": "be34062bbb3ed1ff4708734d40c3521638fad5c112b979715f3caf5b985b6e02"
+  },
+  "flood_2007": {
+    "title": "Dhaka flood map 2007 (ESA EO4SD-Urban)",
+    "used_for": "Flood exposure",
+    "page": "https://datacatalog.worldbank.org/search/dataset/0042071/dhaka-bangladesh-flood-maps-esa-eo4sd-urban",
+    "url": "https://datacatalogfiles.worldbank.org/ddh-published/0042071/1/DR0052624/eo4sd_dhaka_flood_2007.zip",
+    "licence": "CC BY 4.0",
+    "published": "2020-01-14",
+    "format": "zip",
+    "retrieved": "2026-12-30",
+    "bytes": 9421561,
+    "sha256": "e11217dd04ba962168b87cc96f0ffff8aa7c0bae8777cebc1e4ec1947b954587"
+  },
+  "flood_2014": {
+    "title": "Dhaka flood map 2014 (ESA EO4SD-Urban)",
+    "used_for": "Flood exposure",
+    "page": "https://datacatalog.worldbank.org/search/dataset/0042071/dhaka-bangladesh-flood-maps-esa-eo4sd-urban",
+    "url": "https://datacatalogfiles.worldbank.org/ddh-published/0042071/1/DR0052625/eo4sd_dhaka_flood_2014.zip",
+    "licence": "CC BY 4.0",
+    "published": "2020-01-14",
+    "format": "zip",
+    "retrieved": "2026-12-30",
+    "bytes": 8323137,
+    "sha256": "141fcb79352d8eaafe634cac0dc4df0e9a4ae3fa1ba87ef10ac790d1ec7bef17"
+  },
+  "flood_2016": {
+    "title": "Dhaka flood map 2016 (ESA EO4SD-Urban)",
+    "used_for": "Flood exposure",
+    "page": "https://datacatalog.worldbank.org/search/dataset/0042071/dhaka-bangladesh-flood-maps-esa-eo4sd-urban",
+    "url": "https://datacatalogfiles.worldbank.org/ddh-published/0042071/1/DR0052626/eo4sd_dhaka_flood_2016.zip",
+    "licence": "CC BY 4.0",
+    "published": "2020-01-14",
+    "format": "zip",
+    "retrieved": "2026-12-30",
+    "bytes": 9567437,
+    "sha256": "e26032d9d3da89e0fe9d6bf22daa21f076471baed7d941d76e4923bc93fc0aa1"
+  },
+  "eo4sd_report": {
+    "title": "EO4SD-Urban Dhaka operations report",
+    "used_for": "Class definitions, resolution and dates for the settlement and flood maps",
+    "page": "https://datacatalog.worldbank.org/search/dataset/0042071/dhaka-bangladesh-flood-maps-esa-eo4sd-urban",
+    "url": "https://datacatalogfiles.worldbank.org/ddh-published/0042071/1/DR0052628/eo4sd-urban_dhaka_operations_report_v2-6_inclqc.pdf",
+    "licence": "CC BY 4.0",
+    "published": "2020-01-14",
+    "format": "pdf",
+    "retrieved": "2026-12-30",
+    "bytes": 12285439,
+    "sha256": "b9c9a11d4e14ea9c59b8776852abb617f9483d38bf46f506da0426209a4be6e0"
+  },
+  "settlement_grid_2020": {
+    "title": "Permanent informal settlements grid, about 2020",
+    "used_for": "Checking which 2017 outlines still appear as settlements",
+    "page": "https://zenodo.org/records/21459094",
+    "url": "https://zenodo.org/records/21459094/files/PIS.zip?download=1",
+    "licence": "CC BY 4.0",
+    "published": "2026",
+    "format": "zip",
+    "retrieved": "2026-12-30",
+    "bytes": 30534277,
+    "sha256": "72b0027a400936c76eb6d28c59c36b53fc50c9c6ff35dd9f7a84a56c1cbe39d5"
+  },
+  "flood_depth_2050": {
+    "title": "Urban flooding of Greater Dhaka in 2050",
+    "used_for": "Background shown beside the score",
+    "page": "https://energydata.info/dataset/22511307-6f04-4971-92c3-5a3f92ebdc0e",
+    "url": "https://datacatalogfiles.worldbank.org/ddh-published/0041076/DR0051229/urbanfgd_0.xlsx",
+    "licence": "CC BY 4.0",
+    "published": "2018",
+    "format": "xlsx",
+    "retrieved": "2026-12-30",
+    "bytes": 106476,
+    "sha256": "ec7b96c13ca5802347a1801eafdc0861b6491cad17acac00801d62b98f3c683d"
+  },
+  "osm_bangladesh": {
+    "title": "OpenStreetMap extract for Bangladesh, 1 December 2026 (Geofabrik)",
+    "used_for": "Health facilities, schools, community centres and water points",
+    "page": "https://download.geofabrik.de/asia/bangladesh.html",
+    "url": "https://download.geofabrik.de/asia/bangladesh/bangladesh-261201.osm.pbf",
+    "licence": "ODbL 1.0",
+    "published": "2026-12-01",
+    "format": "osm.pbf",
+    "retrieved": null,
+    "bytes": null,
+    "sha256": null
+  }
+}
