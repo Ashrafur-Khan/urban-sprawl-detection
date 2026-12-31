@@ -1,7 +1,6 @@
 """Tests how much the top of the ranking depends on choices we made ourselves.
 
-The report holds counts only. The repository is public, and the ranking is not until the harm
-review is done.
+The report holds counts only.
 """
 
 from collections import Counter

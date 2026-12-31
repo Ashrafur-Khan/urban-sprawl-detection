@@ -5,7 +5,7 @@ const read = (name: string) => JSON.parse(files[`../public/data/${name}`] as str
 const idsOf = (name: string) =>
   read(name).features.map(({ properties }: { properties: { id: string } }) => properties.id);
 
-// Everything in public/ goes on the public site, so the real ranking must never land there.
+// Development uses this folder, and the map labels it as made up.
 describe("the public folder", () => {
   it("holds the four sample files and nothing else", () => {
     expect(Object.keys(files).sort()).toEqual(

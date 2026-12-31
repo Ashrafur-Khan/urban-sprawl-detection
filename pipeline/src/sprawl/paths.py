@@ -6,5 +6,5 @@ RAW = ROOT / "data" / "raw"
 AUDIT_REPORT = ROOT / "docs" / "data-audit.md"
 STABILITY_REPORT = ROOT / "docs" / "stability.md"
 SAMPLE_DATA = ROOT / "web" / "public" / "data"
-# Git ignores this one. The real ranking stays private until the harm review.
+# The public site publishes this one.
 REAL_DATA = ROOT / "web" / "real" / "data"

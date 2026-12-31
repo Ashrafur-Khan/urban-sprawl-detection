@@ -1,7 +1,7 @@
-name: Publish the sample map
+name: Publish the map
 
-# Everything uploaded here is public. `npm run build` packs web/public, which holds made-up
-# settlements only, and `npm test` fails if anything else is in there. Never use `build:real`.
+# Everything in web/real is public. `npm test` fails if the real data is missing or incomplete, so a
+# broken map is never published.
 on:
   push:
     branches: [main]
@@ -31,10 +31,10 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      - run: npm run build:real
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: web/dist
+          path: web/dist-real
 
   deploy:
     needs: build
