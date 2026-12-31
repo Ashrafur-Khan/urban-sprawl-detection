@@ -1,8 +1,8 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
-// `--mode real` serves the real settlements, which git ignores. It builds into a folder of its own,
-// so an ordinary build can never carry them.
+// `--mode real` serves the real settlements and is what the public site shows. The ordinary mode
+// serves the made-up ones, for development.
 export default defineConfig(({ mode }) => ({
   publicDir: mode === "real" ? "real" : "public",
   // Relative links, so the build works from any folder of a static host.

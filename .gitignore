@@ -1,8 +1,6 @@
 # Raw downloads stay out of git; data/sources.json says how to get them back.
 /data/raw/
 
-# The real ranking stays out of this public repository until the harm review.
-/web/real/
 dist-real/
 
 .venv/

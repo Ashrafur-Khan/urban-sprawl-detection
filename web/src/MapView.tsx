@@ -45,7 +45,9 @@ const BLANK: StyleSpecification = {
 /** Below this zoom shapes are too small to tap, so each settlement is a dot and services hide. */
 const CLOSE_UP_ZOOM = 12;
 const TAPPABLE = ["dots", "shapes"];
-const WATER_LAYERS = ["water", "water-dots"];
+const WATER_LAYERS = ["water-points", "water-dots"];
+/** The background map has icons called "shelter" and "water" too, so ours carry a prefix. */
+const ICON = "sprawl-";
 /** Credits the licences ask for. The background map brings its own. */
 const CREDIT = {
   eo4sd:
@@ -223,8 +225,8 @@ function createMap(container: HTMLElement, style: StyleSpecification, data: MapD
 }
 
 function addLayers(map: MapLibre, data: MapData): void {
-  for (const kind of SERVICE_KINDS) map.addImage(kind, mapIcon(kind), { pixelRatio: 2 });
-  map.addImage("water-old", mapIcon("water", true), { pixelRatio: 2 });
+  for (const kind of SERVICE_KINDS) map.addImage(ICON + kind, mapIcon(kind), { pixelRatio: 2 });
+  map.addImage(`${ICON}water-old`, mapIcon("water", true), { pixelRatio: 2 });
   map.addSource("shapes", {
     type: "geojson",
     data: EMPTY,
@@ -279,16 +281,16 @@ function addLayers(map: MapLibre, data: MapData): void {
     source: "services",
     filter: ["!", IS_WATER],
     minzoom: CLOSE_UP_ZOOM,
-    layout: { "icon-image": ["get", "kind"], "icon-allow-overlap": true },
+    layout: { "icon-image": ["concat", ICON, ["get", "kind"]], "icon-allow-overlap": true },
   });
   map.addLayer({
-    id: "water",
+    id: "water-points", // The background map already has a layer called "water".
     type: "symbol",
     source: "services",
     filter: IS_WATER,
     minzoom: CLOSE_UP_ZOOM,
     layout: {
-      "icon-image": ["case", IS_RECENT, "water", "water-old"],
+      "icon-image": ["case", IS_RECENT, `${ICON}water`, `${ICON}water-old`],
       "icon-allow-overlap": true,
       // Up to 156 crowd into one settlement, so they start small.
       "icon-size": ["interpolate", ["linear"], ["zoom"], 12, 0.45, 16, 1],

@@ -16,7 +16,7 @@ def main(argv: list[str] | None = None) -> int:
     fetch_parser.add_argument("--pin", action="store_true", help="record checksums still missing")
     commands.add_parser("audit", help="describe the downloads in docs/data-audit.md")
     commands.add_parser("sample", help="write the made-up settlements that the repository holds")
-    commands.add_parser("build", help="score the real settlements into web/real, which git ignores")
+    commands.add_parser("build", help="score the real settlements for the public site")
 
     args = parser.parse_args(argv)
     if args.command == "fetch":

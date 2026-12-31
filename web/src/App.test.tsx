@@ -139,6 +139,8 @@ describe("App", () => {
   it("warns about made-up data, and only then", async () => {
     render(<App />);
     expect(await screen.findByText("Made-up data.")).toBeTruthy();
+    expect(screen.getByText(/invented and placed at random/)).toBeTruthy();
+    expect(screen.queryByText("First draft, not checked on the ground.")).toBeNull();
     cleanup();
 
     const real = settlement("real", { synthetic: false });
@@ -146,6 +148,10 @@ describe("App", () => {
     render(<App />);
     await screen.findByText(/1 probable settlement/);
     expect(screen.queryByText("Made-up data.")).toBeNull();
+    expect(screen.queryByText(/invented and placed at random/)).toBeNull();
+    expect(screen.getByText("First draft, not checked on the ground.")).toBeTruthy();
+    expect(screen.getByText("A low rank does not mean safe.")).toBeTruthy();
+    expect(screen.getByText("OpenStreetMap contributors")).toBeTruthy();
   });
 
   it("explains a failed load instead of showing an empty map", async () => {

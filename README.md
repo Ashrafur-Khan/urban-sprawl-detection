@@ -2,7 +2,7 @@
 
 A map that ranks Dhaka's known informal settlements by flood exposure and distance to services. It uses published data and trains no models.
 
-**Status:** the 1,624 real settlements are scored and on the map, as a first draft. The repository holds made-up settlements only, because the real ranking stays private until a review of the harm it could do. See [what the files show](docs/data-findings.md) and [how steady the ranking is](docs/stability.md).
+**Status:** the 1,624 real settlements are scored and on the map, as a first draft. The ranking was first kept private until a review of the harm it could do. On 31 December 2026 the owner chose to publish it with disclaimers instead, and that review has not been done. See [what the files show](docs/data-findings.md) and [how steady the ranking is](docs/stability.md).
 
 ## Run the map
 
@@ -10,10 +10,16 @@ A map that ranks Dhaka's known informal settlements by flood exposure and distan
 cd web
 npm ci
 npm run dev        # made-up settlements
-npm run dev:real   # the real ones, once the pipeline has built them
+npm run dev:real   # the real ones
 ```
 
-`npm run build:real` builds into `dist-real/`. Git ignores that folder and `web/real/`, so an ordinary build cannot carry the real ranking.
+`npm run build:real` builds the public map into `dist-real/`.
+
+## The public map
+
+<https://ashrafur-khan.github.io/urban-sprawl-detection/> shows the real settlements in `web/real/`, with their limits at the top. Each merge to `main` that changes `web/` publishes it again. GitHub Pages must be on, with [its source](https://github.com/Ashrafur-Khan/urban-sprawl-detection/settings/pages) set to GitHub Actions.
+
+To update the data, run `uv run sprawl build` and commit `web/real/`.
 
 ## Get and check the data
 
