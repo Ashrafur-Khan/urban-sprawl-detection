@@ -42,13 +42,14 @@ function Explorer({ data }: { data: MapData }) {
     [settlements, floodWeight],
   );
   const selected = ranked.find(({ id }) => id === selectedId);
+  const madeUp = settlements.some(({ synthetic }) => synthetic);
   const close = useCallback(() => setSelectedId(undefined), []);
 
   return (
     <>
-      {settlements.some(({ synthetic }) => synthetic) && (
+      {madeUp && (
         <p className="made-up">
-          <strong>Made-up data.</strong> None of these places are real.
+          <strong>Made-up data.</strong> None of these settlements, scores or services are real.
         </p>
       )}
       <main className={selected ? "has-selection" : undefined}>
@@ -63,17 +64,7 @@ function Explorer({ data }: { data: MapData }) {
             which does not mean they have no water.
           </p>
           <RankedList settlements={ranked} selectedId={selectedId} onSelect={setSelectedId} />
-          <p className="limits">
-            These are probable settlements, drawn from satellite images and not confirmed on the
-            ground. The score is a first draft: it ranks them against each other. It does not
-            predict damage or count people in danger. Squares show roughly where a settlement is.
-          </p>
-          <p className="limits">
-            Distances and water points come from{" "}
-            <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). In a sample,
-            it had only about a third of the city's registered private hospitals and clinics, so
-            real distances are probably shorter and no settlement reads high confidence yet.
-          </p>
+          {madeUp ? <SampleLimits /> : <Limits />}
         </div>
         {selected && (
           <Detail
@@ -83,6 +74,34 @@ function Explorer({ data }: { data: MapData }) {
           />
         )}
       </main>
+    </>
+  );
+}
+
+function SampleLimits() {
+  return (
+    <p className="limits">
+      This sample shows how the map works. The settlements, flood figures, services and distances
+      are invented and placed at random over a real map of Dhaka, so nothing here describes the
+      neighbourhood underneath.
+    </p>
+  );
+}
+
+function Limits() {
+  return (
+    <>
+      <p className="limits">
+        These are probable settlements, drawn from satellite images and not confirmed on the ground.
+        The score is a first draft: it ranks them against each other. It does not predict damage or
+        count people in danger. Squares show roughly where a settlement is.
+      </p>
+      <p className="limits">
+        Distances and water points come from{" "}
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). In a sample, it
+        had only about a third of the city's registered private hospitals and clinics, so real
+        distances are probably shorter and no settlement reads high confidence yet.
+      </p>
     </>
   );
 }

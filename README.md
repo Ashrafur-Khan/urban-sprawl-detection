@@ -15,6 +15,10 @@ npm run dev:real   # the real ones, once the pipeline has built them
 
 `npm run build:real` builds into `dist-real/`. Git ignores that folder and `web/real/`, so an ordinary build cannot carry the real ranking.
 
+## The public sample
+
+Each merge to `main` that changes `web/` publishes the made-up settlements to <https://ashrafur-khan.github.io/urban-sprawl-detection/>. Anything on that site can be downloaded, so a test fails if `web/public/` holds anything but the sample. GitHub Pages must be on, with [its source](https://github.com/Ashrafur-Khan/urban-sprawl-detection/settings/pages) set to GitHub Actions.
+
 ## Get and check the data
 
 Needs [uv](https://docs.astral.sh/uv/). The full download is about 90 MB.
