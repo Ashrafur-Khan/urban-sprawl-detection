@@ -1,6 +1,6 @@
 # Data audit
 
-8 of 9 files opened. Written by `sprawl audit`; do not edit.
+10 of 10 files opened. Written by `sprawl audit`; do not edit.
 
 Overlap is the share of 2017 settlement area that the layer covers.
 
@@ -19,7 +19,12 @@ Overlap is the share of 2017 settlement area that the layer covers.
 | flood_depth_2050 | Scenario 3 | 200 rows, 46 columns |  |  |  |
 | flood_depth_2050 | Scenario 4 | 174 rows, 12 columns |  |  |  |
 | flood_depth_2050 | Scenario 5 | 158 rows, 12 columns |  |  |  |
-| osm_bangladesh | **not downloaded** |  |  |  |  |
+| osm_health | health | 727 mapped in Dhaka | EPSG:4326 | 90.337, 23.671, 90.511, 23.897 | points |
+| osm_health | shelter | 0 mapped in Dhaka | EPSG:4326 | 90.337, 23.671, 90.511, 23.897 | points |
+| osm_health | water | 0 mapped in Dhaka | EPSG:4326 | 90.337, 23.671, 90.511, 23.897 | points |
+| osm_points_of_interest | health | 718 mapped in Dhaka | EPSG:4326 | 90.337, 23.671, 90.511, 23.897 | points |
+| osm_points_of_interest | shelter | 1533 mapped in Dhaka | EPSG:4326 | 90.337, 23.671, 90.511, 23.897 | points |
+| osm_points_of_interest | water | 693 mapped in Dhaka | EPSG:4326 | 90.337, 23.671, 90.511, 23.897 | points |
 
 ## Fields and values
 

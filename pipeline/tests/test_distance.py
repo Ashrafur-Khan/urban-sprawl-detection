@@ -3,7 +3,7 @@ import pytest
 from conftest import X, Y
 from shapely.geometry import Point
 
-from sprawl.distance import METRIC, WGS84, add_nearest
+from sprawl.distance import METRIC, WGS84, add_nearest, count_places
 
 
 @pytest.fixture
@@ -56,3 +56,10 @@ def test_a_bent_outline_is_measured_from_inside_it(square):
     row = add_nearest(gpd.GeoDataFrame(geometry=[bent], crs=METRIC), points()).iloc[0]
     centre = gpd.GeoSeries([Point(row.lon, row.lat)], crs=WGS84).to_crs(METRIC).iloc[0]
     assert bent.contains(centre)
+
+
+def test_places_of_any_kind_are_counted_up_to_the_cap(settlement, square):
+    both = gpd.GeoDataFrame(geometry=[square(50_000, 0, 200), square(0, 0, 200)], crs=METRIC)
+    places = points(("a", "cafe", 10), ("b", "shop", 1990), ("c", "shop", 2010)).geometry
+    assert count_places(both, places).tolist() == [0, 2]
+    assert count_places(settlement, places.iloc[:0]).tolist() == [0]

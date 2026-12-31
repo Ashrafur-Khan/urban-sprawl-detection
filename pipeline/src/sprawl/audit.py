@@ -17,7 +17,7 @@ from rasterio.windows import Window, from_bounds
 from shapely import make_valid
 
 from .distance import KINDS, METRIC, WGS84
-from .osm import read_services
+from .osm import EXPORTS, read_services
 from .sources import Source
 
 OUTLINES = "settlements_2017"
@@ -70,7 +70,7 @@ def _describe(
         return [_row(source.name, "document", "", "", "", "")], []
     if source.format == "xlsx":
         return _spreadsheet(source.name, path), []
-    if source.format == "osm.pbf":
+    if source.name in EXPORTS:
         return _osm(source.name, path, area)
     return _archive(source.name, path, outlines, area)
 
@@ -194,7 +194,7 @@ def _window(raster, area: Bounds) -> Window | None:
 
 
 def _osm(name: str, path: Path, area: Bounds) -> tuple[list[str], list[str]]:
-    services = read_services(path, area)
+    services = read_services([path], area)
     kinds = Counter(services["kind"])
     rows = [
         _row(

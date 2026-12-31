@@ -95,16 +95,28 @@
     "bytes": 106476,
     "sha256": "ec7b96c13ca5802347a1801eafdc0861b6491cad17acac00801d62b98f3c683d"
   },
-  "osm_bangladesh": {
-    "title": "OpenStreetMap extract for Bangladesh, 1 December 2026 (Geofabrik)",
-    "used_for": "Health facilities, schools, community centres and water points",
-    "page": "https://download.geofabrik.de/asia/bangladesh.html",
-    "url": "https://download.geofabrik.de/asia/bangladesh/bangladesh-261201.osm.pbf",
+  "osm_health": {
+    "title": "OpenStreetMap health facilities in Bangladesh (HOT export)",
+    "used_for": "Hospitals and clinics",
+    "page": "https://data.humdata.org/dataset/hotosm_bgd_health_facilities",
+    "url": "https://production-raw-data-api.s3.amazonaws.com/ISO3/BGD/health_facilities/hotosm_bgd_health_facilities_osm_geojson.zip",
     "licence": "ODbL 1.0",
     "published": "2026-12-01",
-    "format": "osm.pbf",
-    "retrieved": null,
-    "bytes": null,
-    "sha256": null
+    "format": "zip",
+    "retrieved": "2026-12-30",
+    "bytes": 586942,
+    "sha256": "78e332749b5d5547ddc7bc59f899bcc37799ecef5e91b90828cacb5738fba051"
+  },
+  "osm_points_of_interest": {
+    "title": "OpenStreetMap points of interest in Bangladesh (HOT export)",
+    "used_for": "Schools, community centres and water points",
+    "page": "https://data.humdata.org/dataset/hotosm_bgd_points_of_interest",
+    "url": "https://production-raw-data-api.s3.amazonaws.com/ISO3/BGD/points_of_interest/hotosm_bgd_points_of_interest_osm_geojson.zip",
+    "licence": "ODbL 1.0",
+    "published": "2026-12-01",
+    "format": "zip",
+    "retrieved": "2026-12-30",
+    "bytes": 8095077,
+    "sha256": "da9736bd080adaaa034bd8e458c04189b0b654c31af6005804bdaffd633bbabe"
   }
 }

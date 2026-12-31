@@ -6,6 +6,17 @@ export const SCORED_FLOOD_YEARS: readonly FloodYear[] = [2004, 2007, 2014];
 export const SERVICE_KINDS = ["health", "shelter", "water"] as const;
 /** Distances are only recorded up to here. The pipeline uses the same cap. */
 export const CAP_KM = 2;
+/** With fewer places mapped nearby, confidence is always low. The pipeline uses the same number. */
+export const MIN_PLACES = 100;
+
+/** Must match FROM_OSM in the pipeline's export: these come in a file of their own. */
+type Access = {
+  /** Places of any kind that OpenStreetMap has within the cap. */
+  mapped_places: number;
+  access_gap: number;
+  confidence: "low" | "medium";
+} & Record<`${ServiceKind}_m`, number | null> &
+  Record<`${ServiceKind}_id`, string | null>;
 
 export type FloodYear = (typeof FLOOD_YEARS)[number];
 export type ServiceKind = (typeof SERVICE_KINDS)[number];
@@ -22,11 +33,8 @@ export type Settlement = {
   exposure: number;
   /** False when no scored flood map shows water in the outline. That does not mean it is safe. */
   flood_mapped: boolean;
-  access_gap: number;
-  confidence: "low" | "medium" | "high";
 } & Record<`flood_${FloodYear}`, number | null> &
-  Record<`${ServiceKind}_m`, number | null> &
-  Record<`${ServiceKind}_id`, string | null>;
+  Access;
 
 export type Service = { id: string; kind: ServiceKind; name: string | null; synthetic: boolean };
 
@@ -37,18 +45,17 @@ export type Cells = FeatureCollection<Polygon | MultiPolygon, { id: string }>;
 export type MapData = { outlines: Outlines; cells: Cells; services: Services };
 
 export async function loadMapData(): Promise<MapData> {
-  const [outlines, cells, services] = await Promise.all([
-    loadFeatures("settlements.geojson", [
-      "id",
-      "name",
-      "outline_year",
-      "exposure",
-      "flood_mapped",
-      "access_gap",
-    ]),
+  const [outlines, access, cells, services] = await Promise.all([
+    loadFeatures("settlements.geojson", ["id", "name", "outline_year", "exposure", "flood_mapped"]),
+    loadAccess(),
     loadFeatures("cells.geojson", ["id"]),
     loadFeatures("services.geojson", ["id", "kind"]),
   ]);
+  for (const { properties } of outlines.features) {
+    const row = access.get(properties?.id);
+    if (!row) throw new Error(`access.json has no record for ${properties?.id}`);
+    Object.assign(properties as object, row);
+  }
   return {
     outlines: outlines as Outlines,
     cells: cells as Cells,
@@ -56,10 +63,25 @@ export async function loadMapData(): Promise<MapData> {
   };
 }
 
-async function loadFeatures(file: string, required: string[]): Promise<FeatureCollection> {
-  const response = await fetch(`${import.meta.env.BASE_URL}data/${file}`);
+/** Where a data file lives, for a map in any folder of a static host. */
+export function dataUrl(file: string): string {
+  return new URL(`${import.meta.env.BASE_URL}data/${file}`, document.baseURI).href;
+}
+
+async function loadJson(file: string) {
+  const response = await fetch(dataUrl(file));
   if (!response.ok) throw new Error(`${file} could not be loaded (${response.status})`);
-  const collection: FeatureCollection = await response.json();
+  return response.json();
+}
+
+async function loadAccess(): Promise<Map<string, Access>> {
+  const { rows } = await loadJson("access.json");
+  if (!Array.isArray(rows)) throw new Error("access.json is not an access file");
+  return new Map(rows.map((row) => [row.id, row]));
+}
+
+async function loadFeatures(file: string, required: string[]): Promise<FeatureCollection> {
+  const collection: FeatureCollection = await loadJson(file);
   if (!Array.isArray(collection?.features)) throw new Error(`${file} is not a map file`);
   const broken = collection.features.find((feature) => !isComplete(feature, required));
   if (broken) throw new Error(`${file} has an incomplete record: ${broken.properties?.id}`);

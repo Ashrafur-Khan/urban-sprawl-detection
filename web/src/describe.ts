@@ -1,7 +1,7 @@
-import { CAP_KM, SCORED_FLOOD_YEARS, type ServiceKind, type Settlement } from "./data";
+import { CAP_KM, MIN_PLACES, SCORED_FLOOD_YEARS, type ServiceKind, type Settlement } from "./data";
 
 export const SERVICE_NAMES: Record<ServiceKind, string> = {
-  health: "Health facility",
+  health: "Hospital or clinic",
   shelter: "School or community centre",
   water: "Water point",
 };
@@ -12,7 +12,9 @@ export function describeDistance(metres: number | null): string {
 }
 
 export function describeFlood(share: number | null): string {
-  return share === null ? "Not covered" : `${Math.round(share * 100)}%`;
+  if (share === null) return "Not covered";
+  // The same 1% decides whether a settlement has mapped flooding, so never round up to it.
+  return share > 0 && share < 0.01 ? "Under 1%" : `${Math.round(share * 100)}%`;
 }
 
 /** What makes this settlement's scores less certain, in the same order as the pipeline's rule. */
@@ -22,6 +24,8 @@ export function doubts(settlement: Settlement): string[] {
     (kind) => settlement[`${kind}_m`] === null,
   );
   return [
+    settlement.mapped_places < MIN_PLACES &&
+      `Places of any kind mapped within ${CAP_KM} km: ${settlement.mapped_places}. That is too few to trust the distances.`,
     missingYears.length > 0 &&
       `It is missing from the ${join(missingYears, "conjunction")} flood ${missingYears.length > 1 ? "maps" : "map"}.`,
     missingServices.length > 0 &&

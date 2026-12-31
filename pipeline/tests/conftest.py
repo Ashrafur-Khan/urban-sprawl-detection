@@ -1,10 +1,11 @@
+import json
 import zipfile
 
 import geopandas as gpd
 import numpy as np
 import pytest
 import rasterio
-from shapely.geometry import box
+from shapely.geometry import box, mapping
 
 from sprawl.distance import METRIC
 from sprawl.sources import Source
@@ -48,7 +49,7 @@ def zip_vector(tmp_path):
         gpd.GeoDataFrame(columns, geometry=shapes, crs=crs).to_file(stem / "layer.shp")
         with zipfile.ZipFile(path, "w") as archive:
             for part in stem.iterdir():
-                archive.write(part, f"folder/{part.name}")
+                archive.write(part, part.name)
 
     return write
 
@@ -76,5 +77,29 @@ def zip_raster(tmp_path):
                 ) as raster:
                     raster.write(array.astype(np.uint8), 1)
                 archive.write(tile, tile.name)
+
+    return write
+
+
+@pytest.fixture
+def zip_export(tmp_path):
+    """Write places to a zipped GeoJSON beside a readme, the way HOT publishes OpenStreetMap."""
+
+    def write(name, *places):
+        path = tmp_path / f"{name}.zip"
+        features = [
+            {
+                "type": "Feature",
+                "geometry": geometry and mapping(geometry),
+                "properties": {"name": None, "amenity": None} | tags,
+            }
+            for geometry, tags in places
+        ]
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("README.txt", "about")
+            archive.writestr(
+                "places.geojson", json.dumps({"type": "FeatureCollection", "features": features})
+            )
+        return path
 
     return write

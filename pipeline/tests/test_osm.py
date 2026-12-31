@@ -1,64 +1,67 @@
 import pytest
+from shapely.geometry import Point, box
 
 from sprawl.osm import read_services
 
 INSIDE = (90.3, 23.7, 90.5, 23.9)
 
 
-def node(number, lon, lat, **tags):
-    tag_lines = "".join(f'<tag k="{k}" v="{v}"/>' for k, v in tags.items())
-    return f'<node id="{number}" version="1" lat="{lat}" lon="{lon}">{tag_lines}</node>'
+def place(number, lon=90.4, **tags):
+    return Point(lon, 23.8), {"id": f"node/{number}"} | tags
 
 
 @pytest.fixture
-def osm_file(tmp_path):
-    def write(*nodes, ways=""):
-        path = tmp_path / "extract.osm"
-        path.write_text(f'<osm version="0.6">{"".join(nodes)}{ways}</osm>')
-        return path
+def services(zip_export):
+    def read(*places, second=()):
+        paths = [zip_export("osm_health", *places)]
+        if second:
+            paths.append(zip_export("osm_points_of_interest", *second))
+        return read_services(paths, INSIDE).set_index("id")
 
-    return write
+    return read
 
 
-def test_reads_each_kind_and_ignores_the_rest(osm_file):
-    path = osm_file(
-        node(1, 90.40, 23.80, amenity="hospital", name="City Hospital"),
-        node(2, 90.41, 23.80, healthcare="clinic"),
-        node(3, 90.42, 23.80, amenity="community_centre"),
-        node(4, 90.43, 23.80, man_made="water_tap"),
-        node(5, 90.44, 23.80, amenity="restaurant"),
-        node(6, 91.40, 23.80, amenity="hospital"),
-        node(7, 90.45, 23.80, amenity="pharmacy"),
-        node(8, 90.46, 23.80, amenity="shelter"),
-        node(9, 90.47, 23.80, social_facility="shelter"),
+def test_reads_each_kind_and_ignores_the_rest(services):
+    found = services(
+        place(1, amenity="hospital", name="City Hospital"),
+        place(2, healthcare="clinic"),
+        place(3, amenity="community_centre"),
+        place(4, man_made="water_tap"),
+        place(5, amenity="restaurant"),
+        place(6, lon=91.4, amenity="hospital"),
+        place(7, amenity="pharmacy"),
+        place(8, amenity="shelter"),
     )
-    services = read_services(path, INSIDE).set_index("id")
-    assert services["kind"].to_dict() == {
-        "n1": "health",
-        "n2": "health",
-        "n3": "shelter",
-        "n4": "water",
-        "n9": "shelter",
+    assert found["kind"].to_dict() == {
+        "node/1": "health",
+        "node/2": "health",
+        "node/3": "shelter",
+        "node/4": "water",
     }
-    assert services.loc["n1", "name"] == "City Hospital"
+    assert found.loc["node/1", "name"] == "City Hospital"
+    assert not found["synthetic"].any()
 
 
-def test_a_place_with_two_matching_tags_counts_once(osm_file):
-    path = osm_file(node(1, 90.40, 23.80, amenity="hospital", healthcare="hospital"))
-    assert len(read_services(path, INSIDE)) == 1
+def test_a_place_in_both_exports_or_with_two_tags_counts_once(services):
+    both = place(1, amenity="hospital", healthcare="hospital")
+    mixed = place(2, amenity="school", man_made="water_well")
+    found = services(both, second=[both, mixed])
+    assert found["kind"].to_dict() == {"node/1": "health", "node/2": "shelter"}
 
 
-def test_a_school_drawn_as_a_building_becomes_one_point(osm_file):
-    corners = [(90.40, 23.80), (90.41, 23.80), (90.41, 23.81), (90.40, 23.81)]
-    nodes = [node(number, *corner) for number, corner in enumerate(corners, start=1)]
-    refs = "".join(f'<nd ref="{ref}"/>' for ref in (1, 2, 3, 4, 1))
-    way = f'<way id="9" version="1">{refs}<tag k="amenity" v="school"/></way>'
-    services = read_services(osm_file(*nodes, ways=way), INSIDE)
-    assert services[["id", "kind"]].values.tolist() == [["w9", "shelter"]]
-    assert services.geom_type.tolist() == ["Point"]
+def test_a_school_drawn_as_a_compound_becomes_one_point_inside_it(services):
+    compound = box(90.40, 23.80, 90.41, 23.81)
+    found = services((compound, {"id": "way/9", "amenity": "school"}))
+    assert found.geom_type.tolist() == ["Point"]
+    assert compound.contains(found.geometry.iloc[0])
 
 
-def test_nothing_found_is_an_empty_table_not_an_error(osm_file):
-    services = read_services(osm_file(node(1, 90.40, 23.80)), INSIDE)
-    assert services.empty
-    assert "kind" in services
+def test_a_place_with_no_shape_is_skipped(services):
+    found = services(place(1, amenity="clinic"), (None, {"id": "way/2", "amenity": "clinic"}))
+    assert found.index.tolist() == ["node/1"]
+
+
+def test_nothing_found_is_an_empty_table_not_an_error(services):
+    found = services(place(1))
+    assert found.empty
+    assert "kind" in found

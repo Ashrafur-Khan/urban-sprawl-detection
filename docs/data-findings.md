@@ -8,7 +8,7 @@ Met. The settlement and flood files open, share one projection, and overlap full
 
 ## Rules the join must follow
 
-Agreed on 30 December 2026 and still to be built, apart from the last two, which `score.py` already applies.
+Agreed on 30 December 2026. All are built except the fourth.
 
 1. Count only the "Flooded" class of `WATERTYPE`. In the 2007 file, read `watertype_` where `WATERTYPE` is empty.
 2. Measure flooding over the outline **plus 100 m around it**, because the maps cannot see water between buildings.
@@ -49,6 +49,20 @@ It cannot be used for Dhaka. The tile that covers the city marks no settlement a
 
 The workbook opens, with five scenarios. It is background for a later task and has not been studied.
 
+## Settlements with 100 m around them
+
+With the 100 m reach and 2016 left out, 995 settlements have mapped flooding and 629 do not. The mean flood score is 16.4 and the median is 5.0.
+
+In the 2004 file some flood shapes overlap, by 23 ha in total, so the join merges them before measuring.
+
 ## OpenStreetMap
 
-Not opened. Geofabrik's server drops the connection from the cloud machine that ran this. Running `uv run sprawl fetch --pin osm_bangladesh` on another computer should work.
+Two national exports by the Humanitarian OpenStreetMap Team replace the Geofabrik file, whose server drops the connection. They date from 1 December 2026.
+
+- 746 hospitals and clinics, and 1,593 schools, colleges and community centres, lie in the box around the settlements plus 2 km.
+- The typical settlement is about 500 m from a mapped hospital or clinic and 290 m from a school or community centre.
+- **Only about a third of the core city's registered private hospitals and clinics are mapped.** In a sample of 154, 49 were found by name, and the likely range is 25% to 45%. Real distances to care are probably shorter than ours. The similar totals for the district, 794 mapped and 827 registered, are a coincidence.
+- Taking two thirds of the clinics away at random still leaves 90 of the top 100 in place on average. That test spreads the gaps evenly, and the next point shows that real gaps are not even.
+- **Coverage is uneven, and that shapes the top of the ranking.** The typical ranked settlement has about 650 mapped places of any kind within 2 km. The typical top 20 settlement has 22. Seventeen of the top 20 have no hospital or clinic mapped within 2 km, which may only mean that nobody has mapped one.
+- The exports leave out the `social_facility` and `disused` tags, so shelters tagged that way are missing and closed places may be counted.
+- About 30 areas carry a name with "slum" or "bosti". Only six outlines match a usefully named area by more than half in both directions, so the map still shows numbers and wards.

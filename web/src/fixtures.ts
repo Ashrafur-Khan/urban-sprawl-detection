@@ -20,12 +20,18 @@ export function settlement(id: string, changes: Partial<Settlement> = {}): Settl
     shelter_id: "s1",
     water_m: 900,
     water_id: "w1",
+    mapped_places: 500,
     exposure: 50,
     flood_mapped: true,
     access_gap: 50,
-    confidence: "high",
+    confidence: "medium",
     ...changes,
   };
+}
+
+/** What access.json holds. The loader joins it to the outlines by id. */
+export function accessFile(...settlements: Settlement[]) {
+  return { licence: "ODbL 1.0", source: "OpenStreetMap", rows: settlements };
 }
 
 export function mapData(...settlements: Settlement[]): MapData {

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { FLOOD_YEARS, SCORED_FLOOD_YEARS, SERVICE_KINDS } from "./data";
 import { describeDistance, describeFlood, doubts, SERVICE_NAMES } from "./describe";
 import { ServiceIcon } from "./icons";
+import { LIST_ID } from "./RankedList";
 import type { Ranked } from "./rank";
 
 type Props = { settlement: Ranked; total: number; onClose: () => void };
@@ -16,7 +17,7 @@ export function Detail({ settlement, total, onClose }: Props) {
   // Closing returns to the same place in the list, which a phone hides while this is open.
   const lastId = useRef(id);
   lastId.current = id;
-  useEffect(() => () => document.getElementById(lastId.current)?.focus(), []);
+  useEffect(() => () => focusRow(lastId.current), []);
 
   return (
     <section className="detail" aria-label="Settlement details">
@@ -32,8 +33,9 @@ export function Detail({ settlement, total, onClose }: Props) {
 
       {priority === null ? (
         <p className="notice">
-          <strong>No mapped flooding.</strong> The maps show no river or open-water flooding here,
-          but they miss most water between buildings. It is not ranked, and not known to be safe.
+          <strong>No mapped flooding.</strong> The maps show almost no river or open-water flooding
+          here, but they miss most water between buildings. It is not ranked, and not known to be
+          safe.
         </p>
       ) : (
         <p className="headline">
@@ -50,7 +52,8 @@ export function Detail({ settlement, total, onClose }: Props) {
         River and open-water flooding <span>{Math.round(exposure)}</span>
       </h3>
       <p className="about">
-        Share of its area flooded in each map. Water between buildings is mostly missed.
+        Share flooded in each map, counting 100 m around it. Water between buildings is mostly
+        missed.
       </p>
       <dl className="floods">
         {FLOOD_YEARS.map((year) => {
@@ -94,10 +97,21 @@ export function Detail({ settlement, total, onClose }: Props) {
             Confidence <span>{confidence}</span>
           </h3>
           <Doubts reasons={doubts(settlement)} />
+          {confidence === "medium" && (
+            <p className="about">
+              Nothing reads higher than medium yet, because OpenStreetMap has only about a third of
+              the city's registered private hospitals and clinics.
+            </p>
+          )}
         </>
       )}
     </section>
   );
+}
+
+function focusRow(id: string): void {
+  const row = document.getElementById(id) ?? document.getElementById(LIST_ID);
+  row?.focus();
 }
 
 function Doubts({ reasons }: { reasons: string[] }) {

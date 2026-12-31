@@ -3,12 +3,13 @@ import json
 import pytest
 
 from sprawl import sources
+from sprawl.osm import EXPORTS
 from sprawl.paths import MANIFEST
 
 
 def test_the_real_manifest_loads_and_covers_what_the_score_needs():
     manifest = sources.load(MANIFEST)
-    assert {"settlements_2017", "osm_bangladesh"} <= set(manifest)
+    assert {"settlements_2017", *EXPORTS} <= set(manifest)
     assert {f"flood_{year}" for year in (2004, 2007, 2014, 2016)} <= set(manifest)
 
 
