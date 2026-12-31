@@ -8,11 +8,17 @@ export const SERVICE_KINDS = ["health", "shelter", "water"] as const;
 export const CAP_KM = 2;
 /** With fewer places mapped nearby, confidence is always low. The pipeline uses the same number. */
 export const MIN_PLACES = 100;
+/** Water points added before this are drawn hollow, because much may have changed since. */
+export const RECENT_SINCE = 2020;
 
 /** Must match FROM_OSM in the pipeline's export: these come in a file of their own. */
 type Access = {
   /** Places of any kind that OpenStreetMap has within the cap. */
   mapped_places: number;
+  /** Mapped inside the outline. Zero means not mapped yet, never that there is no water. */
+  water_points: number;
+  /** About when the newest was added to OpenStreetMap. Null when there is none or nobody knows. */
+  water_newest: number | null;
   access_gap: number;
   confidence: "low" | "medium";
 } & Record<`${ServiceKind}_m`, number | null> &
@@ -36,7 +42,14 @@ export type Settlement = {
 } & Record<`flood_${FloodYear}`, number | null> &
   Access;
 
-export type Service = { id: string; kind: ServiceKind; name: string | null; synthetic: boolean };
+export type Service = {
+  id: string;
+  kind: ServiceKind;
+  name: string | null;
+  /** About when it was added to OpenStreetMap, which is not when anyone last checked it. */
+  added: number | null;
+  synthetic: boolean;
+};
 
 export type Outlines = FeatureCollection<Polygon | MultiPolygon, Settlement>;
 export type Services = FeatureCollection<Point, Service>;

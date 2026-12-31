@@ -9,16 +9,22 @@ const PATHS: Record<ServiceKind, string> = {
 const INK = "#14232b";
 const MAP_ICON_PX = 44;
 
-export function ServiceIcon({ kind }: { kind: ServiceKind }) {
+type IconProps = { kind: ServiceKind; hollow?: boolean };
+
+export function ServiceIcon({ kind, hollow = false }: IconProps) {
   return (
-    <svg className="service-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <svg
+      className={`service-icon${hollow ? " hollow" : ""}`}
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
       <path d={PATHS[kind]} />
     </svg>
   );
 }
 
 /** The same shape on a white disc, as pixels for the map to draw at half size. */
-export function mapIcon(kind: ServiceKind): ImageData {
+export function mapIcon(kind: ServiceKind, hollow = false): ImageData {
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = MAP_ICON_PX;
   const context = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -32,6 +38,7 @@ export function mapIcon(kind: ServiceKind): ImageData {
   context.translate(9, 9);
   context.scale(26 / 24, 26 / 24);
   context.fillStyle = INK;
-  context.fill(new Path2D(PATHS[kind]));
+  if (hollow) context.stroke(new Path2D(PATHS[kind]));
+  else context.fill(new Path2D(PATHS[kind]));
   return context.getImageData(0, 0, MAP_ICON_PX, MAP_ICON_PX);
 }

@@ -5,7 +5,7 @@ from pathlib import Path
 import geopandas as gpd
 from shapely.geometry import box
 
-from .distance import METRIC, WGS84, add_nearest, count_places
+from .distance import METRIC, WGS84, add_nearest, add_water_points, count_places
 from .flood import flooded_share, read_flood_map
 from .osm import EXPORTS, read_places, read_services
 from .score import CAP_M, FLOOD_COLUMNS, add_scores
@@ -42,7 +42,8 @@ def build(
     settlements["mapped_places"] = count_places(settlements, places)
     settlements = settlements.to_crs(WGS84)
     settlements.geometry = settlements.geometry.set_precision(1e-6)
-    return add_scores(add_nearest(settlements, services)), services
+    settlements = add_water_points(add_nearest(settlements, services), services)
+    return add_scores(settlements), services
 
 
 def read_floods(raw: Path) -> dict[str, gpd.GeoDataFrame]:

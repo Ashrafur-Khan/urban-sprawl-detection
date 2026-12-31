@@ -204,7 +204,7 @@ output {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 16px;
-  margin: 8px 0 20px;
+  margin: 8px 0;
   padding: 12px 0;
   border-block: 1px solid var(--line);
   font-size: 14px;
@@ -213,6 +213,10 @@ output {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+.water-note {
+  margin-bottom: 20px;
+  font-size: 14px;
 }
 .ramp {
   width: 64px;
@@ -229,6 +233,11 @@ output {
   height: 18px;
   flex: none;
   fill: var(--ink);
+}
+.service-icon.hollow {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
 }
 
 .bar {

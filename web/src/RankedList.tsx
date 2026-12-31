@@ -74,7 +74,7 @@ function Group({ id, title, children }: { id?: string; title: string; children: 
 type RowProps = { row: Ranked; pressed: boolean; onSelect: (id: string) => void };
 
 function Row({ row, pressed, onSelect }: RowProps) {
-  const { id, name, rank, priority, access_gap, outline_year, confidence } = row;
+  const { id, name, rank, priority, access_gap, outline_year, confidence, water_points } = row;
   return (
     <li>
       <button type="button" id={id} aria-pressed={pressed} onClick={() => onSelect(id)}>
@@ -92,6 +92,7 @@ function Row({ row, pressed, onSelect }: RowProps) {
           {priority === null
             ? `${outline_year} outline, distance to services ${Math.round(access_gap)}`
             : `${outline_year} outline, ${confidence} confidence`}
+          {water_points > 0 && `, ${water_points} water ${water_points > 1 ? "points" : "point"}`}
         </span>
       </button>
     </li>

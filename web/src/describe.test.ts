@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeDistance, describeFlood, doubts } from "./describe";
+import { describeDistance, describeFlood, describeWater, doubts } from "./describe";
 import { settlement } from "./fixtures";
 
 describe("describeDistance", () => {
@@ -23,6 +23,24 @@ describe("describeFlood", () => {
   it("never rounds up to the 1% that counts as mapped flooding", () => {
     expect(describeFlood(0.0099)).toBe("Under 1%");
     expect(describeFlood(0.01)).toBe("1%");
+  });
+});
+
+describe("describeWater", () => {
+  const water = (water_points: number, water_newest: number | null = null) =>
+    describeWater(settlement("a", { water_points, water_newest }));
+
+  it("calls an unmapped settlement a gap in the map, never a place without water", () => {
+    expect(water(0)).toContain("a gap in the map, not a sign that there is no water");
+  });
+
+  it.each([
+    [3, 2019, "The newest was added to OpenStreetMap about 2019, so much may have changed since."],
+    [3, 2020, "The newest was added to OpenStreetMap about 2020."],
+    [1, 2025, "It was added to OpenStreetMap about 2025."],
+    [1, null, "It was added to OpenStreetMap at an unknown date."],
+  ])("dates %s mapped, newest %s", (count, year, text) => {
+    expect(water(count, year)).toBe(text);
   });
 });
 

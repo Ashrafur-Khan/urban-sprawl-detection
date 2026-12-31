@@ -19,6 +19,20 @@ def count_places(settlements: gpd.GeoDataFrame, places: gpd.GeoSeries) -> pd.Ser
     return pd.Series(counts, index=settlements.index)
 
 
+def add_water_points(settlements: gpd.GeoDataFrame, services: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Add how many water points are mapped inside each outline, and the year of the newest.
+
+    Zero means nobody has mapped one there. It never means that there is no water.
+    """
+    points = services.loc[services["kind"] == "water", ["added", "geometry"]].to_crs(METRIC)
+    outlines = settlements[["geometry"]].to_crs(METRIC)
+    inside = outlines.sjoin(points, predicate="intersects").groupby(level=0)["added"]
+    return settlements.assign(
+        water_points=inside.size().reindex(settlements.index, fill_value=0),
+        water_newest=inside.max().reindex(settlements.index).astype(float),
+    )
+
+
 def add_nearest(settlements: gpd.GeoDataFrame, services: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     """Add the measuring point, and the distance and id of the nearest service of each kind.
 

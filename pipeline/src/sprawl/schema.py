@@ -15,6 +15,10 @@ def _score() -> pa.Column:
     return pa.Column(float, pa.Check.in_range(0, 100))
 
 
+def _year_added() -> pa.Column:
+    return pa.Column(float, pa.Check.in_range(2005, 2100), nullable=True, coerce=True)
+
+
 def _outline() -> pa.Column:
     return pa.Column(
         Geometry(crs=WGS84),
@@ -44,6 +48,8 @@ SETTLEMENTS = pa.DataFrameSchema(
         "lat": pa.Column(float, pa.Check.in_range(-90, 90)),
         **{f"{kind}_m": _distance() for kind in KINDS},
         **{f"{kind}_id": pa.Column(object, nullable=True) for kind in KINDS},
+        "water_points": pa.Column(int, pa.Check.ge(0)),
+        "water_newest": _year_added(),
         "mapped_places": pa.Column(int, pa.Check.ge(0)),
         "exposure": _score(),
         "flood_mapped": pa.Column(bool),
@@ -59,6 +65,7 @@ SERVICES = pa.DataFrameSchema(
         "id": pa.Column(str, unique=True),
         "kind": pa.Column(str, pa.Check.isin(KINDS)),
         "name": pa.Column(str, nullable=True),
+        "added": _year_added(),
         "synthetic": pa.Column(bool),
         "geometry": pa.Column(
             Geometry(crs=WGS84), pa.Check(lambda shapes: shapes.geom_type == "Point", error="point")

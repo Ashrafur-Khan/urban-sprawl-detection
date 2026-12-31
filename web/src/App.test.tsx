@@ -93,6 +93,30 @@ describe("App", () => {
     expect(detail.textContent).not.toContain("Confidence");
   });
 
+  it("counts mapped water points and never reads a gap as no water", async () => {
+    serve(
+      mapData(flooded, settlement("tapped", { water_points: 16, water_newest: 2015, exposure: 5 })),
+    );
+    render(<App />);
+    const row = await screen.findByRole("button", { name: /Sample tapped/ });
+    expect(row.textContent).toContain("16 water points");
+    expect(screen.getByText(/^Water points are mapped in 1 of 2/).textContent).toContain(
+      "does not mean they have no water",
+    );
+    expect(screen.getByRole("button", { name: /Sample flooded/ }).textContent).not.toContain(
+      "water",
+    );
+
+    fireEvent.click(row);
+    const detail = screen.getByRole("region", { name: "Settlement details" });
+    expect(detail.textContent).toContain("Water points 16");
+    expect(detail.textContent).toContain("about 2015, so much may have changed since");
+
+    fireEvent.click(screen.getByRole("button", { name: /Sample flooded/ }));
+    expect(detail.textContent).toContain("Water points Not mapped yet");
+    expect(detail.textContent).toContain("not a sign that there is no water");
+  });
+
   it("shows the first 50 of a long list, and adds the one picked on the map", async () => {
     const many = Array.from({ length: 60 }, (_, n) =>
       settlement(`s${n}`, { exposure: 90 - n, access_gap: 0 }),

@@ -45,6 +45,7 @@ def test_floods_and_distances_reach_the_right_settlement(built):
     assert wet.health_m == pytest.approx(450, abs=2)
     assert (wet.health_id, wet.shelter_id, wet.confidence) == ("node/1", "node/2", "low")
     assert (wet.mapped_places, dry.mapped_places) == (1, 0)
+    assert (wet.water_points, dry.water_points) == (0, 0)
     assert (dry["name"], dry.exposure, dry.flood_mapped) == (
         "Settlement 1300, Sultanganj (Kamrangirchar)",
         0,

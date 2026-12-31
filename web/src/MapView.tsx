@@ -19,10 +19,13 @@ import {
   FLOOD_YEARS,
   type FloodYear,
   type MapData,
+  RECENT_SINCE,
   SCORED_FLOOD_YEARS,
   SERVICE_KINDS,
+  type Service,
   type Settlement,
 } from "./data";
+import { describeAdded } from "./describe";
 import { mapIcon } from "./icons";
 import type { Ranked } from "./rank";
 
@@ -31,8 +34,8 @@ addProtocol("pmtiles", new Protocol().tile);
 
 /** OpenFreeMap needs no key and no account. Without it the settlements still draw, on blank ground. */
 const BASEMAP = "https://tiles.openfreemap.org/styles/positron";
-/** Extra room at the top keeps settlements clear of the outline switch. */
-const PADDING_PX = { top: 88, right: 48, bottom: 48, left: 48 };
+/** Extra room at the top keeps settlements clear of the switches. */
+const PADDING_PX = { top: 100, right: 48, bottom: 48, left: 48 };
 const BASEMAP_TIMEOUT_MS = 5000;
 const BLANK: StyleSpecification = {
   version: 8,
@@ -42,6 +45,7 @@ const BLANK: StyleSpecification = {
 /** Below this zoom shapes are too small to tap, so each settlement is a dot and services hide. */
 const CLOSE_UP_ZOOM = 12;
 const TAPPABLE = ["dots", "shapes"];
+const WATER_LAYERS = ["water", "water-dots"];
 /** Credits the licences ask for. The background map brings its own. */
 const CREDIT = {
   eo4sd:
@@ -64,6 +68,9 @@ const PRIORITY_COLOUR = [
   ],
 ] as unknown as ExpressionSpecification;
 
+const IS_WATER: ExpressionSpecification = ["==", ["get", "kind"], "water"];
+const IS_RECENT: ExpressionSpecification = [">=", ["coalesce", ["get", "added"], 0], RECENT_SINCE];
+
 type Props = {
   data: MapData;
   ranked: Ranked[];
@@ -77,6 +84,7 @@ export function MapView({ data, ranked, selected, onSelect }: Props) {
   const [hasBasemap, setHasBasemap] = useState(true);
   const [exact, setExact] = useState(false);
   const [floodYear, setFloodYear] = useState<FloodYear>();
+  const [showWater, setShowWater] = useState(true);
   const hasFloodMaps = isReal(data);
 
   useEffect(() => {
@@ -107,6 +115,12 @@ export function MapView({ data, ranked, selected, onSelect }: Props) {
       map.setLayoutProperty(`flood-${year}`, "visibility", year === floodYear ? "visible" : "none");
     }
   }, [map, hasFloodMaps, floodYear]);
+
+  useEffect(() => {
+    for (const layer of WATER_LAYERS) {
+      map?.setLayoutProperty(layer, "visibility", showWater ? "visible" : "none");
+    }
+  }, [map, showWater]);
 
   const selectedId = selected?.id;
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-ranking must not move the map.
@@ -155,6 +169,15 @@ export function MapView({ data, ranked, selected, onSelect }: Props) {
             </select>
           </label>
         )}
+        <label>
+          <input
+            type="checkbox"
+            id="water-points"
+            checked={showWater}
+            onChange={(event) => setShowWater(event.target.checked)}
+          />
+          Water points
+        </label>
         {floodYear && (
           <p>
             <span className="swatch flooded" /> Flooded <span className="swatch water" /> Permanent
@@ -201,6 +224,7 @@ function createMap(container: HTMLElement, style: StyleSpecification, data: MapD
 
 function addLayers(map: MapLibre, data: MapData): void {
   for (const kind of SERVICE_KINDS) map.addImage(kind, mapIcon(kind), { pixelRatio: 2 });
+  map.addImage("water-old", mapIcon("water", true), { pixelRatio: 2 });
   map.addSource("shapes", {
     type: "geojson",
     data: EMPTY,
@@ -253,8 +277,22 @@ function addLayers(map: MapLibre, data: MapData): void {
     id: "services",
     type: "symbol",
     source: "services",
+    filter: ["!", IS_WATER],
     minzoom: CLOSE_UP_ZOOM,
     layout: { "icon-image": ["get", "kind"], "icon-allow-overlap": true },
+  });
+  map.addLayer({
+    id: "water",
+    type: "symbol",
+    source: "services",
+    filter: IS_WATER,
+    minzoom: CLOSE_UP_ZOOM,
+    layout: {
+      "icon-image": ["case", IS_RECENT, "water", "water-old"],
+      "icon-allow-overlap": true,
+      // Up to 156 crowd into one settlement, so they start small.
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 12, 0.45, 16, 1],
+    },
   });
   map.addLayer({
     id: "dots",
@@ -267,6 +305,19 @@ function addLayers(map: MapLibre, data: MapData): void {
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 3.5, 12, 8],
       "circle-stroke-color": "#fff",
       "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 10, 0.5, 12, 1.5],
+    },
+  });
+  map.addLayer({
+    id: "water-dots",
+    type: "circle",
+    source: "services",
+    filter: IS_WATER,
+    maxzoom: CLOSE_UP_ZOOM,
+    paint: {
+      "circle-color": ["case", IS_RECENT, "#14232b", "#fff"],
+      "circle-radius": 2.5,
+      "circle-stroke-color": ["case", IS_RECENT, "#fff", "#14232b"],
+      "circle-stroke-width": 1,
     },
   });
 }
@@ -293,18 +344,23 @@ function addFloodMap(map: MapLibre, year: FloodYear, before: string | undefined)
 
 function addTooltip(map: MapLibre): void {
   const popup = new Popup({ closeButton: false, closeOnClick: false, offset: 8 });
-  map.on("mousemove", TAPPABLE, ({ features, lngLat }) => {
+  const layers = [...WATER_LAYERS, ...TAPPABLE];
+  map.on("mousemove", layers, ({ features, lngLat }) => {
     map.getCanvas().style.cursor = "pointer";
-    const { name, rank } = features?.[0]?.properties ?? {};
     popup
       .setLngLat(lngLat)
-      .setText(rank ? `${name}, rank ${rank}` : `${name}, no mapped flooding`)
+      .setText(tooltip(features?.[0]?.properties ?? {}))
       .addTo(map);
   });
-  map.on("mouseleave", TAPPABLE, () => {
+  map.on("mouseleave", layers, () => {
     map.getCanvas().style.cursor = "";
     popup.remove();
   });
+}
+
+function tooltip({ kind, added, name, rank }: Partial<Service & Ranked>): string {
+  if (kind === "water") return `Water point, added to OpenStreetMap ${describeAdded(added)}`;
+  return rank ? `${name}, rank ${rank}` : `${name}, no mapped flooding`;
 }
 
 function source(map: MapLibre | undefined, id: string): GeoJSONSource | undefined {

@@ -9,6 +9,7 @@ cannot be told apart here.
 """
 
 import zipfile
+from bisect import bisect_right
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -26,7 +27,18 @@ TAGS = {
         "man_made": ("water_tap", "water_well"),
     },
 }
-COLUMNS = ["id", "kind", "name", "synthetic", "geometry"]
+COLUMNS = ["id", "kind", "name", "added", "synthetic", "geometry"]
+
+# Roughly the first node number of each year from 2012. OpenStreetMap numbers nodes in the order
+# they are added, and the exports carry no dates. Checked against the dates of eight Dhaka nodes.
+FIRST_YEAR = 2012
+FIRST_NODES = tuple(
+    int(millions * 1e6)
+    for millions in (
+        1570, 2090, 2610, 3270, 3920, 4583, 5310, 6170,
+        7090, 8290, 9340, 10_550, 11_480, 12_450, 13_450,
+    )
+)  # fmt: skip
 
 
 def read_services(
@@ -35,7 +47,7 @@ def read_services(
     """Every tagged point, plus one point inside every tagged building or compound.
 
     A hospital is in both exports, so repeats are dropped. A place with tags of two kinds keeps
-    the first kind in `TAGS`.
+    the first kind in `TAGS`. Water points lose their name, which can be a person's.
     """
     found = [gpd.GeoDataFrame(columns=COLUMNS, geometry="geometry", crs=WGS84)]
     for path in paths:
@@ -45,11 +57,27 @@ def read_services(
             if not rows.empty:
                 found.append(
                     rows.assign(
-                        kind=kind, synthetic=False, geometry=rows.representative_point()
+                        kind=kind,
+                        name=None if kind == "water" else rows["name"],
+                        added=rows["id"].map(year_added),
+                        synthetic=False,
+                        geometry=rows.representative_point(),
                     ).reindex(columns=COLUMNS)
                 )
     services = pd.concat(found[1:] or found, ignore_index=True)
     return services.drop_duplicates("id", ignore_index=True)
+
+
+def year_added(osm_id: str) -> int | None:
+    """About when a node was added, give or take a year. That is not when anyone last checked it.
+
+    Unknown for buildings and compounds, whose numbers run on a scale of their own.
+    """
+    kind, _, number = osm_id.partition("/")
+    if kind != "node":
+        return None
+    years_in = bisect_right(FIRST_NODES, int(number))
+    return FIRST_YEAR + years_in - 1 if years_in else None
 
 
 def read_places(path: Path, bbox: tuple[float, float, float, float]) -> gpd.GeoSeries:

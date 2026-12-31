@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { FLOOD_YEARS, SCORED_FLOOD_YEARS, SERVICE_KINDS } from "./data";
-import { describeDistance, describeFlood, doubts, SERVICE_NAMES } from "./describe";
+import { describeDistance, describeFlood, describeWater, doubts, SERVICE_NAMES } from "./describe";
 import { ServiceIcon } from "./icons";
 import { LIST_ID } from "./RankedList";
 import type { Ranked } from "./rank";
@@ -80,16 +80,32 @@ export function Detail({ settlement, total, onClose }: Props) {
         Straight line from the middle of the outline to the nearest one mapped
       </p>
       <dl className="services">
-        {SERVICE_KINDS.map((kind) => (
+        {SERVICE_KINDS.filter((kind) => kind !== "water").map((kind) => (
           <div key={kind}>
             <dt>
               <ServiceIcon kind={kind} /> {SERVICE_NAMES[kind]}
-              {kind === "water" && <small>Shown, not scored</small>}
             </dt>
             <dd>{describeDistance(settlement[`${kind}_m`])}</dd>
           </div>
         ))}
       </dl>
+
+      <h3>
+        Water points <span>{settlement.water_points || "Not mapped yet"}</span>
+      </h3>
+      <p>{describeWater(settlement)}</p>
+      <dl className="services">
+        <div>
+          <dt>
+            <ServiceIcon kind="water" /> Nearest one mapped
+          </dt>
+          <dd>{describeDistance(settlement.water_m)}</dd>
+        </div>
+      </dl>
+      <p className="about">
+        Shown, not scored. A mapped point may not work today, be safe to drink from or be open to
+        everyone.
+      </p>
 
       {priority !== null && (
         <>

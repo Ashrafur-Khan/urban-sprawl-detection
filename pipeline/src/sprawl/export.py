@@ -16,6 +16,8 @@ from .schema import CELLS, SERVICES, SETTLEMENTS
 
 FROM_OSM = [
     *(f"{kind}_{part}" for kind in KINDS for part in ("m", "id")),
+    "water_points",
+    "water_newest",
     "mapped_places",
     "access_gap",
     "confidence",
