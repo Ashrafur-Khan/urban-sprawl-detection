@@ -10,7 +10,7 @@ import random
 import geopandas as gpd
 from shapely.geometry import Point, Polygon
 
-from .distance import METRIC, WGS84, add_nearest
+from .distance import METRIC, WGS84, add_nearest, add_water_points
 from .score import FLOOD_COLUMNS, add_scores
 
 SEED = 2017
@@ -62,6 +62,7 @@ def services(rng: random.Random) -> gpd.GeoDataFrame:
             "id": f"sample-{kind}-{number:02}",
             "kind": kind,
             "name": f"{labels[kind]} {number:02}",
+            "added": 2014 + number % 12,
             "synthetic": True,
             "geometry": _random_point(rng),
         }
@@ -74,7 +75,7 @@ def services(rng: random.Random) -> gpd.GeoDataFrame:
 def build(seed: int = SEED) -> tuple[gpd.GeoDataFrame, gpd.GeoDataFrame]:
     rng = random.Random(seed)
     places, points = settlements(rng), services(rng)
-    return add_scores(add_nearest(places, points)), points
+    return add_scores(add_water_points(add_nearest(places, points), points)), points
 
 
 def _to_lonlat(table: gpd.GeoDataFrame) -> gpd.GeoDataFrame:

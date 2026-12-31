@@ -52,7 +52,7 @@ Settlements with under 1% flooded in every scored map go in a "no mapped floodin
 
 Confidence stops at medium for now, because OpenStreetMap has only about a third of the city's registered private hospitals and clinics. It is low when a scored flood map misses the settlement and a service is not mapped within the cap. It is always low where OpenStreetMap has fewer than 100 places of any kind within 2 km, because distances there say more about the map than the services.
 
-Water points are shown but not scored, because most slum households share a tap in their own compound and distance hides the real problems.
+Water points are shown but not scored, because most slum households share a tap in their own compound and distance hides the real problems. The map gives the number mapped inside each outline and about when the newest was added to OpenStreetMap. That year is estimated from the point's number, because the exports carry no dates. A settlement with none is not mapped yet, which does not mean it has no water.
 
 The map draws each settlement as whole 250 m cells, with a switch for the exact outlines.
 

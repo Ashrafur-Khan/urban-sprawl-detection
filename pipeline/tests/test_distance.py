@@ -1,9 +1,10 @@
 import geopandas as gpd
+import pandas as pd
 import pytest
 from conftest import X, Y
 from shapely.geometry import Point
 
-from sprawl.distance import METRIC, WGS84, add_nearest, count_places
+from sprawl.distance import METRIC, WGS84, add_nearest, add_water_points, count_places
 
 
 @pytest.fixture
@@ -56,6 +57,23 @@ def test_a_bent_outline_is_measured_from_inside_it(square):
     row = add_nearest(gpd.GeoDataFrame(geometry=[bent], crs=METRIC), points()).iloc[0]
     centre = gpd.GeoSeries([Point(row.lon, row.lat)], crs=WGS84).to_crs(METRIC).iloc[0]
     assert bent.contains(centre)
+
+
+def test_water_points_count_only_inside_the_outline(settlement, square):
+    both = gpd.GeoDataFrame(geometry=[square(50_000, 0, 200), square(0, 0, 200)], crs=METRIC)
+    services = points(
+        ("old", "water", -50), ("new", "water", 50), ("out", "water", 150), ("h", "health", 0)
+    ).assign(added=[2015, 2024, 2026, 2026])
+    result = add_water_points(both, services)
+    assert result["water_points"].tolist() == [0, 2]
+    assert result["water_newest"].isna().tolist() == [True, False]
+    assert result["water_newest"].iloc[1] == 2024
+
+
+def test_a_water_point_of_unknown_age_still_counts(settlement):
+    row = add_water_points(settlement, points(("a", "water", 0)).assign(added=None)).iloc[0]
+    assert row.water_points == 1
+    assert pd.isna(row.water_newest)
 
 
 def test_places_of_any_kind_are_counted_up_to_the_cap(settlement, square):

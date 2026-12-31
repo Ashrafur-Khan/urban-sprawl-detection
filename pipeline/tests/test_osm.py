@@ -1,7 +1,8 @@
+import pandas as pd
 import pytest
 from shapely.geometry import Point, box
 
-from sprawl.osm import read_services
+from sprawl.osm import read_services, year_added
 
 INSIDE = (90.3, 23.7, 90.5, 23.9)
 
@@ -26,7 +27,7 @@ def test_reads_each_kind_and_ignores_the_rest(services):
         place(1, amenity="hospital", name="City Hospital"),
         place(2, healthcare="clinic"),
         place(3, amenity="community_centre"),
-        place(4, man_made="water_tap"),
+        place(4, man_made="water_tap", name="Somebody"),
         place(5, amenity="restaurant"),
         place(6, lon=91.4, amenity="hospital"),
         place(7, amenity="pharmacy"),
@@ -39,7 +40,28 @@ def test_reads_each_kind_and_ignores_the_rest(services):
         "node/4": "water",
     }
     assert found.loc["node/1", "name"] == "City Hospital"
+    assert pd.isna(found.loc["node/4", "name"])
     assert not found["synthetic"].any()
+
+
+@pytest.mark.parametrize(
+    ("osm_id", "year"),
+    [
+        # The dates OpenStreetMap gives for eight water points in Dhaka.
+        ("node/2538252295", 2013),
+        ("node/3235989604", 2014),
+        ("node/3797153114", 2015),
+        ("node/4586945690", 2017),
+        ("node/5301829121", 2017),
+        ("node/6149009751", 2018),
+        ("node/11684626629", 2024),
+        ("node/13083609091", 2025),
+        ("way/1289347523", None),
+        ("node/1", None),
+    ],
+)
+def test_a_node_number_gives_the_year_it_was_added(osm_id, year):
+    assert year_added(osm_id) == year
 
 
 def test_a_place_in_both_exports_or_with_two_tags_counts_once(services):

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Detail } from "./Detail";
-import { loadMapData, type MapData, SERVICE_KINDS } from "./data";
+import { loadMapData, type MapData, RECENT_SINCE, SERVICE_KINDS } from "./data";
 import { SERVICE_NAMES } from "./describe";
 import { ServiceIcon } from "./icons";
 import { MapView } from "./MapView";
@@ -56,6 +56,12 @@ function Explorer({ data }: { data: MapData }) {
         <div className="browse">
           <Weights floodWeight={floodWeight} onChange={setFloodWeight} />
           <Legend />
+          <p className="water-note">
+            Water points are mapped in{" "}
+            {settlements.filter(({ water_points }) => water_points > 0).length} of{" "}
+            {settlements.length.toLocaleString("en")} settlements. The rest are not mapped yet,
+            which does not mean they have no water.
+          </p>
           <RankedList settlements={ranked} selectedId={selectedId} onSelect={setSelectedId} />
           <p className="limits">
             These are probable settlements, drawn from satellite images and not confirmed on the
@@ -63,10 +69,10 @@ function Explorer({ data }: { data: MapData }) {
             predict damage or count people in danger. Squares show roughly where a settlement is.
           </p>
           <p className="limits">
-            Distances come from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>{" "}
-            (ODbL). In a sample, it had only about a third of the city's registered private
-            hospitals and clinics, so real distances are probably shorter and no settlement reads
-            high confidence yet.
+            Distances and water points come from{" "}
+            <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL). In a sample,
+            it had only about a third of the city's registered private hospitals and clinics, so
+            real distances are probably shorter and no settlement reads high confidence yet.
           </p>
         </div>
         {selected && (
@@ -93,8 +99,12 @@ function Legend() {
       {SERVICE_KINDS.map((kind) => (
         <li key={kind}>
           <ServiceIcon kind={kind} /> {SERVICE_NAMES[kind]}
+          {kind === "water" && `, added since ${RECENT_SINCE}`}
         </li>
       ))}
+      <li>
+        <ServiceIcon kind="water" hollow /> Older water point
+      </li>
     </ul>
   );
 }

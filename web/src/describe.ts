@@ -1,4 +1,11 @@
-import { CAP_KM, MIN_PLACES, SCORED_FLOOD_YEARS, type ServiceKind, type Settlement } from "./data";
+import {
+  CAP_KM,
+  MIN_PLACES,
+  RECENT_SINCE,
+  SCORED_FLOOD_YEARS,
+  type ServiceKind,
+  type Settlement,
+} from "./data";
 
 export const SERVICE_NAMES: Record<ServiceKind, string> = {
   health: "Hospital or clinic",
@@ -15,6 +22,19 @@ export function describeFlood(share: number | null): string {
   if (share === null) return "Not covered";
   // The same 1% decides whether a settlement has mapped flooding, so never round up to it.
   return share > 0 && share < 0.01 ? "Under 1%" : `${Math.round(share * 100)}%`;
+}
+
+export function describeWater({ water_points, water_newest }: Settlement): string {
+  if (water_points === 0) {
+    return "Nobody has mapped one inside this outline. That is a gap in the map, not a sign that there is no water.";
+  }
+  const added = `${water_points > 1 ? "The newest was" : "It was"} added to OpenStreetMap`;
+  const isOld = water_newest !== null && water_newest < RECENT_SINCE;
+  return `${added} ${describeAdded(water_newest)}${isOld ? ", so much may have changed since" : ""}.`;
+}
+
+export function describeAdded(year: number | null | undefined): string {
+  return year ? `about ${year}` : "at an unknown date";
 }
 
 /** What makes this settlement's scores less certain, in the same order as the pipeline's rule. */
